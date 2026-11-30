@@ -5,7 +5,7 @@
 <script src="../../js/role-route-registry-v2.js?v=206"></script>
 <script src="../../js/role-navigation-v2.js?v=310"></script>
 <script src="../../js/role-scope-v2.js?v=206"></script>
-<script src="../../js/role-entry-v2.js?v=295"></script>
+<script src="../../js/role-entry-v2.js?v=311"></script>
 <!-- ROLE_V2_ENTRY_END -->
   <!-- CAHAYA WHITE-LABEL CONFIG -->
   <script src="../../config/tenant-config.js"></script>
@@ -1804,6 +1804,8 @@
   <meta name="cahaya-build" content="20260820-v62">
 
   <link rel="stylesheet" href="../../css/cahaya-signature-v87.css?v=87" />
+<script src="../../js/feature-management.js?v=311"></script>
+<style>.feature-sidebar-hidden{display:none!important}</style>
 </head>
 
 <body class="portal-shell cahaya-shell-page">
@@ -2125,6 +2127,8 @@
       document.getElementById('waliInformationMenus').append(item);
     });
 
+    let waliFeatureConfig={};
+    window.getCahayaFeatureConfig=()=>waliFeatureConfig;
     let authorizedWaliMenus = new Set();
     let authorizationReady = false;
 
@@ -2147,7 +2151,7 @@
     }
 
     function isWaliMenuAllowed(menuId) {
-      return Boolean(menuId) && (
+      return window.CahayaFeatures.allowed(waliFeatureConfig,'WALI_SANTRI',menuId) && Boolean(menuId) && (
         menuId === WALI_HOME_MENU_ID ||
         WALI_MENU_CONFIG[menuId]?.alwaysAllowed === true ||
         authorizedWaliMenus.has(WALI_MENU_CONFIG[menuId]?.parentPermission) ||
@@ -2162,6 +2166,8 @@
       items.forEach(item => {
         const allowed = isWaliMenuAllowed(item.dataset.menuId) && item.dataset.moduleDisabled !== "true";
         item.hidden = !allowed;
+        const sidebar=window.CahayaFeatures.placement(waliFeatureConfig,'WALI_SANTRI','sidebar');
+        item.classList.toggle('feature-sidebar-hidden',sidebar!==null&&!sidebar.includes(item.dataset.menuId)&&!window.CahayaFeatures.locked('WALI_SANTRI',item.dataset.menuId));
         item.classList.remove("active");
 
         if (allowed && !firstAllowed) {
@@ -2186,6 +2192,10 @@
       }
 
       try {
+        const featureSnapshot=await db.collection('settings').doc('feature_management').get();
+        waliFeatureConfig=featureSnapshot.exists?featureSnapshot.data():{};
+        if(!waliFeatureConfig.roles?.['wali-santri']&&waliFeatureConfig.roles?.wali)waliFeatureConfig={...waliFeatureConfig,roles:{...waliFeatureConfig.roles,'wali-santri':waliFeatureConfig.roles.wali}};
+        localStorage.setItem('cahayaFeatureManagementCache',JSON.stringify({t:Date.now(),v:waliFeatureConfig}));
         const snapshot = await db.collection("settings").doc("role_menus").get();
         const data = snapshot.exists ? snapshot.data() : {};
         authorizedWaliMenus = new Set(normalizeWaliMenuList(data.wali));
@@ -2241,10 +2251,16 @@ ${'</bo' + 'dy></ht' + 'ml>'}`;
     };
 
     function getWaliMobileUtilityItems() {
+      const selected=window.CahayaFeatures.placement(waliFeatureConfig,'WALI_SANTRI','bottom');
+      if(selected!==null){
+        const lookup=id=>id==='utility-kabar'?{id,label:'Kabar Ananda',icon:waliMobileUtilityIcon.kabar}:isWaliMenuAllowed(id)?{id,label:WALI_MENU_CONFIG[id].title,icon:waliMobileUtilityIcon.menu}:null;
+        const slots=selected.slice(0,3).map(lookup);
+        return [slots[0],slots[1],{id:WALI_HOME_MENU_ID,label:'Beranda',icon:waliMobileUtilityIcon.home},slots[2],{id:'utility-menu',label:'Lainnya',icon:waliMobileUtilityIcon.menu}].filter(item=>item&&(item.id==='utility-menu'||window.CahayaFeatures.allowed(waliFeatureConfig,'WALI_SANTRI',item.id)));
+      }
       const items = [];
       if (isWaliMenuAllowed('menu-beranda-wali')) items.push({id:'menu-beranda-wali',label:'Beranda',icon:waliMobileUtilityIcon.home});
       if (isWaliMenuAllowed('menu-perizinan-wali')) items.push({id:'menu-perizinan-wali',label:'Izin',icon:waliMobileUtilityIcon.permit});
-      items.push({id:'utility-kabar',label:'Kabar Ananda',icon:waliMobileUtilityIcon.kabar});
+      if(window.CahayaFeatures.allowed(waliFeatureConfig,'WALI_SANTRI','utility-kabar'))items.push({id:'utility-kabar',label:'Kabar Ananda',icon:waliMobileUtilityIcon.kabar});
       items.push({id:'utility-menu',label:'Menu',icon:waliMobileUtilityIcon.menu});
       return items;
     }

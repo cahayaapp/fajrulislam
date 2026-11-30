@@ -97,6 +97,7 @@
       if(role==='DIREKTUR'&&a.unit==='ALL')return {ok:true,reason:'DIRECTOR_KPI_READ'};
       return deny('PERMISSION_DENIED');
     }
+    if(e.policy==='supervisor-health-v1')return role==='SUPERVISOR'&&['PUTRA','PUTRI','ALL'].includes(a.unit)&&a.supervisedRoles.includes('KESEHATAN')&&(!a.divisionIds.length||a.divisionIds.includes('KESEHATAN'))&&!a.studentIds.length&&!a.usrahIds.length?{ok:true,reason:'SUPERVISOR_HEALTH_READ_ONLY'}:deny('OUTSIDE_HEALTH_ASSIGNMENT');
     if(e.policy==='supervisor-layanan-v2'){
       const fromRoles=[...new Set((a.supervisedRoles||[]).map(owned=>R.ROLE_DIVISIONS[owned]).filter(Boolean))];
       const areas=a.divisionIds.length?fromRoles.filter(area=>a.divisionIds.includes(area)):fromRoles;

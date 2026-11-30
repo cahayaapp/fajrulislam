@@ -66,6 +66,7 @@
     "menus": ["menu-supervisor-v2", "menu-supervisor-schedule", "menu-kpi-supervisor"],
     "policy": "supervisor-v2"
   },
+  "supervisor/uks.html": {"menus":["menu-supervisor-v2"],"policy":"supervisor-health-v1"},
   "supervisor/review-izin-santri.html": {
     "menus": ["menu-supervisor-v2"],
     "policy": "supervisor-layanan-v2"

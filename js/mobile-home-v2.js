@@ -55,6 +55,8 @@
   const supporting={GURU_PONDOK:'Siap mengajar, mendampingi, dan menebar cahaya hari ini.',GURU_PKBM:'Dampingi pembelajaran dan tumbuhkan potensi santri.',NAQIB:'Dampingi santri dan hadirkan keteladanan setiap hari.',NAQIBAH:'Dampingi santri dan hadirkan keteladanan setiap hari.',MENTOR_USRAH:'Dampingi langkah kecil pertumbuhan santri setiap pekan.',KONSELOR:'Dengarkan, dampingi, dan bantu santri bertumbuh.',MANAJER:'Jaga keteraturan, dampingi personil, tuntaskan tindak lanjut.',SUPERVISOR:'Jaga standar, dampingi tim, dan arahkan perbaikan.',DIREKTUR:'Hadirkan arah, keputusan, dan teladan untuk pesantren.',DAPUR:'Hidangkan kebaikan, jaga kebersihan dapur setiap hari.',MEDIA:'Abadikan kegiatan dan sebarkan cerita kebaikan.',KESEHATAN:'Rawat kesehatan dan dampingi pemulihan santri.',SARPRAS:'Jaga fasilitas agar nyaman dan siap digunakan.',LAYANAN_KEBERSIHAN:'Layani dengan ramah, jaga kenyamanan lingkungan.',WALI_SANTRI:'Bersama mendampingi langkah tumbuh ananda.'};
   const priority={GURU_PONDOK:['menu-absen-guru','menu-absen-kbm','menu-tahfiz','leave'],NAQIB:['menu-absen-asrama','menu-jurnal-piket','menu-gamifikasi','menu-naqib-teladan'],NAQIBAH:['menu-absen-asrama','menu-jurnal-piket','menu-gamifikasi','menu-naqib-teladan'],KONSELOR:['menu-kasus-masuk','menu-buku-konseling','menu-evaluasi-pelanggaran','menu-surat-peringatan'],MANAJER:['menu-kontrol-pendidikan','menu-materi-pembelajaran','menu-tindak-akademik','menu-absensi-ibadah-guru','menu-absensi-ibadah-naqib','menu-kontrol-pembinaan','menu-kontrol-pembinaan--mentoring','menu-kontrol-pembinaan--counselor','menu-kontrol-pembinaan--followup'],SUPERVISOR:['menu-supervisor-v2','menu-supervisor-v2--escalations','menu-supervisor-v2--observation','menu-supervisor-v2--followup'],DIREKTUR:['menu-direktur-v2','menu-direktur-v2--inbox','menu-direktur-v2--targets','menu-direktur-v2--supervisors'],DAPUR:['menu-dashboard-operasional','menu-dapur-shopping','menu-dapur-received','menu-dapur-menu'],LAYANAN_KEBERSIHAN:['menu-jurnal-pkl','menu-buku-tamu','menu-laporan-murojaah','menu-penitipan-barang']};
   let session,user,items=[],quick=[],secondary=[],host,mentorState=null;
+  const F=P.CahayaFeatures||window.CahayaFeatures;
+  const featureConfig=()=>P.getCahayaFeatureConfig?.()||F?.cached()||{};
   const norm=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   function mentorContact(name=''){
     const key=norm(name);if(!key)return null;
@@ -114,7 +116,7 @@
   }
   function summary(item){return descriptions[item.id]||(wali?(/mentoring/i.test(item.label)?'Refleksi, target & perkembangan ananda':/laporan/i.test(item.label)?'Ikuti perkembangan ananda':/kabar/i.test(item.label)?'Cerita dan kabar terbaru ananda':'Informasi untuk keluarga'):(/kpi/i.test(item.label)?'Tinjau capaian dan bukti kerja':/riwayat/i.test(item.label)?'Lihat catatan sebelumnya':/panduan/i.test(item.label)?'Tugas dan standar kerja':/pembinaan/i.test(item.label)?'Dampingi dan arahkan perbaikan':/izin/i.test(item.label)?'Informasi izin santri':'Buka ruang kerja Anda'))}
   function card(item,index,large=false){return `<button type="button" class="mh-card ${large?'mh-quick-card':'mh-menu-card'} mh-tone-${index%6}" data-mh-id="${esc(item.id)}" title="${esc(item.label)}"><span class="mh-icon">${icon(item.icon||iconFor(item.label))}</span><span class="mh-card-copy"><b>${esc(item.label)}</b><small>${esc(item.description||summary(item))}</small></span><span class="mh-card-arrow">${large?icon('arrow'):'›'}</span></button>`}
-  function all(){if(media.matches&&embedded&&typeof P.toggleSidebar==='function'){P.toggleSidebar();P.document.querySelector('.sidebar-close')?.focus({preventScroll:true});return}const sheet=host.querySelector('dialog');if(!sheet.open)sheet.showModal()}
+  function all(){if(!F?.placement(featureConfig(),session?.activeRole,'sidebar')&&media.matches&&embedded&&typeof P.toggleSidebar==='function'){P.toggleSidebar();P.document.querySelector('.sidebar-close')?.focus({preventScroll:true});return}const sheet=host.querySelector('dialog');if(!sheet.open)sheet.showModal()}
   function open(id){
     if(id==='cahaya-today'){
       const url=new URL('today/',root).href;
@@ -143,7 +145,7 @@
     location.href=new URL(item.route,root).href;
   }
   function fill(){
-    let capacity=media.matches&&innerHeight<=620?4:8;
+    let capacity=F?.placement(featureConfig(),wali?'WALI_SANTRI':session?.activeRole,'other')!==null?7:(media.matches&&innerHeight<=620?4:8);
     // All destinations remain in Lainnya; the Home never squeezes touch targets.
     const shown=secondary.slice(0,wali?7:(secondary.length>=capacity-1?capacity-1:capacity)),grid=host.querySelector('.mh-menu-grid');
     if(wali||secondary.length>=capacity-1)shown.push({id:'all',label:'Lainnya',icon:'grid',description:'Seluruh laporan dan fitur yang tersedia'});
@@ -156,13 +158,13 @@
     if(document.getElementById('roleAccessDenied')||document.getElementById('mobileRoleHome'))return;
     try{user=JSON.parse(localStorage.getItem('cahayaCurrentUser')||'{}')}catch{user={}}
     session=R?.resolveSession(user,localStorage);if(!session?.activeRole&&!wali)return;if(session?.activeRole==='ADMIN')return;
-    if(!wali&&!window.CahayaRoleMenuV2){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('js/role-menu-v2.js?v=307',root);script.onload=resolve;script.onerror=reject;document.head.append(script)})}
+    if(!wali&&!window.CahayaRoleMenuV2){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=new URL('js/role-menu-v2.js?v=311',root);script.onload=resolve;script.onerror=reject;document.head.append(script)})}
     const role=wali?'WALI_SANTRI':session.activeRole,label=wali?'Wali Santri':R.displayLabelFor(role,session.activeAssignment);
     if(wali){
       const allowed=embedded?[...P.document.querySelectorAll('.nav-item[data-menu-id]')].filter(x=>!x.hidden&&x.dataset.moduleDisabled!=='true'&&x.dataset.menuId!=='menu-beranda-wali'):[];
       items=allowed.map(x=>({id:x.dataset.menuId,label:x.querySelector('.nav-label')?.textContent?.trim()||x.textContent.trim().replace(/^[^a-zA-Z]+/,'').replace(/›/g,'')}));
       items.unshift({id:'utility-kabar',label:'Kabar Ananda',description:'Cerita dan kabar terbaru ananda',icon:'bell'});
-    }else items=window.CahayaRoleMenuV2.model(session).filter(x=>!['menu-home','menu-profil'].includes(x.id));
+    }else items=window.CahayaRoleMenuV2.model(session).filter(x=>x.id!=='menu-home');
     if(embedded&&!wali&&!items.some(x=>x.id==='menu-psb')){
       const link=P.document.getElementById('menu-psb');
       if(link&&!link.hidden&&getComputedStyle(link).display!=='none')items.unshift({id:'menu-psb',permission:'menu-psb',label:'PSB · Penerimaan Santri Baru',route:'psb/pengurus.html',group:'PSB'});
@@ -206,7 +208,7 @@
     }
     const psb=items.find(x=>x.id==='menu-psb');
     if(psb)quick=[{...psb,label:'PSB · Santri Baru',icon:'people',description:'Pendaftaran dan seleksi calon santri'},...quick.filter(x=>x.id!=='menu-psb')].slice(0,4);
-    const skip=new Set([...quick.map(x=>x.id),'menu-absen-guru']);
+    const skip=new Set([...quick.map(x=>x.id),'menu-absen-guru','menu-profil']);
     secondary=items.filter(x=>!skip.has(x.id));
     if(role==='SUPERVISOR'){
       const placementIndex=secondary.findIndex(x=>x.id==='menu-penempatan-tahsin');
@@ -231,6 +233,12 @@
         const item=items.find(x=>x.id===id);
         return item?{...item,label,icon}:null;
       }).filter(Boolean);
+    }
+    if(F){
+      const config=featureConfig();
+      items=items.filter(item=>F.allowed(config,role,item.id));
+      quick=F.select(items,config,role,'quick',quick);
+      secondary=F.select(items,config,role,'other',secondary);
     }
     const name=String(wali?(user.namaWali||user.namaOrangTua||user.nama||user.displayName||'Abi & Ummi'):(user.nama||user.displayName||user.label||user.name||user.username||label)).trim();
     const date=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());

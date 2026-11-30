@@ -9,7 +9,7 @@
   theme.id='cahaya-ui-v2-theme';theme.rel='stylesheet';theme.href=new URL('css/cahaya-ui-v2.css?v=260',appRoot).href;
   document.head.appendChild(theme);
   const presentation=document.createElement('script');
-  presentation.src=new URL('js/cahaya-ui-v2.js?v=308',appRoot).href;presentation.defer=true;
+  presentation.src=new URL('js/cahaya-ui-v2.js?v=311',appRoot).href;presentation.defer=true;
   document.head.appendChild(presentation);
   const route=location.pathname.slice(appRoot.pathname.length)+location.search;
   const readUser=()=>{try{return JSON.parse(localStorage.getItem('cahayaCurrentUser')||'null')}catch{return null}};
@@ -19,6 +19,15 @@
   const getSession=()=>R?.resolveSession(readUser(),localStorage);
   const session=getSession();
   const verdict=R&&N&&S?N.canAccessRoute(session,route):{ok:false,reason:'GUARD_UNAVAILABLE'};
+  // Saved presentation restrictions also apply to bookmarked destinations.
+  // This supplements, never replaces, the server rules and role guard above.
+  try{
+    const config=JSON.parse(localStorage.getItem('cahayaFeatureManagementCache')||'{}').v;
+    const role=String(session?.activeRole||'').toLowerCase().replace(/_/g,'-'),row=config?.roles?.[role];
+    const routeKey=value=>{const u=new URL(value,appRoot);return u.pathname+'?'+['view','section','openSchedule','guide','intent','area'].map(key=>key+'='+(u.searchParams.get(key)||'')).join('&')};
+    const matched=(row?.menuRoutes||[]).filter(item=>routeKey(item.route)===routeKey(route));
+    if(verdict.ok&&Array.isArray(row?.enabledMenus)&&matched.length&&!matched.some(item=>['menu-home','menu-beranda-wali','menu-kalender-pendidikan','menu-informasi-kalender-wali'].includes(item.id)||row.enabledMenus.includes(item.id))){verdict.ok=false;verdict.reason='FEATURE_DISABLED_BY_ADMIN'}
+  }catch(_){}
   if(!verdict.ok){
     // HTML is served statically: a redirect alone cannot stop subsequent inline
     // scripts. PLAINTEXT consumes the remaining parser input as inert text.

@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),F=require('../js/feature-management.js');
+const items=['a','b','c','d','e','f','g'].map(id=>({id}));
+assert.deepEqual(F.select(items,{},'GURU_PONDOK','other'),items,'legacy home keeps its complete default list');
+const config={roles:{'guru-pondok':{enabledMenus:['a','b'],placements:{quick:['b','a','c'],sidebar:[],other:[]}}}};
+assert.deepEqual(F.select(items,config,'GURU_PONDOK','quick').map(x=>x.id),['b','a']);
+assert.deepEqual(F.select(items,config,'GURU_PONDOK','other'),[],'explicit empty must not become default');
+assert.deepEqual(F.select(items,config,'NAQIB','other'),items,'configuration cannot leak to another role');
+assert(F.allowed(config,'GURU_PONDOK','menu-kalender-pendidikan'));
+assert(F.allowed(config,'GURU_PONDOK','menu-home'));
+assert(!F.allowed(config,'GURU_PONDOK','menu-chat'));
+assert(F.allowed({roles:{konselor:{enabledMenus:[]}}},'KONSELOR','menu-panduan-kerja'));
+assert(!F.allowed({roles:{konselor:{menuSchemaVersion:2,enabledMenus:[]}}},'KONSELOR','menu-panduan-kerja'));
+assert.equal(F.select(items,{roles:{x:{placements:{quick:items.map(x=>x.id)}}}},'x','quick').length,4);
+assert.deepEqual(F.select(items,{roles:{x:{placements:{quick:['not-authorized']}}}},'x','quick'),[],'configuration cannot invent authorized destinations');
+console.log('PASS feature compatibility, limits, role isolation and restriction-only placement');

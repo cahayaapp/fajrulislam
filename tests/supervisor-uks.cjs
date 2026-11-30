@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),C=require('../js/supervisor-uks-core.js'),R=require('../js/role-system-v2.js'),N=require('../js/role-navigation-v2.js'),M=require('../js/role-menu-v2.js'),{profile}=require('./role-menu-v2-fixtures.cjs');
+const session=a=>R.resolveSession(profile('SUPERVISOR',a),{getItem:()=>null,setItem(){}});
+const health=session({unit:'PUTRI',supervisedRoles:['KESEHATAN'],divisionIds:['KESEHATAN']});
+assert(N.canAccessRoute(health,'supervisor/uks.html').ok);
+assert(M.model(health).some(x=>x.id==='menu-supervisor-v2--uks'));
+for(const a of [{unit:'PUTRA',supervisedRoles:['DAPUR']},{unit:'PUTRA',supervisedRoles:['KESEHATAN'],divisionIds:['DAPUR']},{unit:'PUTRA',supervisedRoles:['KESEHATAN'],studentIds:['x']}])assert(!N.canAccessRoute(session(a),'supervisor/uks.html').ok);
+assert(C.inScope({identitasSantri:{jenisKelamin:'Perempuan'}},'PUTRI'));
+assert(!C.inScope({identitasSantri:{jenisKelamin:'Laki-laki'}},'PUTRI'));
+assert(!C.inScope({namaSantri:'Tanpa unit'},'PUTRI'));
+assert(C.inScope({},'PUTRI',{unitUKS:'UKS Putri'}));
+assert(C.inScope({},'ALL'));
+assert.equal(C.name({identitasSantri:{namaSantri:'Nama nyata'}}),'Nama nyata');
+console.log('PASS UKS authorization, existing examination schema and unit isolation');

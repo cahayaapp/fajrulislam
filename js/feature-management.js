@@ -1,0 +1,11 @@
+/* Presentation switches restrict existing authority; they never grant it. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CahayaFeatures=api})(typeof window!=='undefined'?window:globalThis,function(){
+  const key=role=>String(role||'').trim().toLowerCase().replace(/[_\s]+/g,'-').replace(/^administrator$/,'admin');
+  const locked=(role,id)=>['menu-home','menu-beranda-wali','menu-kalender-pendidikan','menu-informasi-kalender-wali'].includes(id)||(key(role)==='admin'&&id==='menu-admin-features');
+  function rule(config,role){return config?.roles?.[key(role)]||(key(role)==='wali-santri'?config?.roles?.wali:null)||null}
+  function allowed(config,role,id){if(locked(role,id))return true;if(['menu-chat','menu-chat-legacy'].includes(id))return false;const row=rule(config,role);if(key(role)==='supervisor'&&id==='menu-supervisor-v2--uks'&&Number(row?.menuSchemaVersion||0)<4)return true;if(['wali','wali-santri'].includes(key(role))&&row&&Number(row.menuSchemaVersion||0)<3){if(['menu-mentoring-wali','menu-jurnal-liburan-wali','menu-perizinan-wali','utility-kabar'].includes(id))return true;if(id==='menu-akademik-wali'&&row.enabledMenus?.includes('menu-laporan-wali'))return true;if(id.startsWith('menu-informasi-')&&row.enabledMenus?.includes('menu-informasi-penting-wali'))return true}return !Array.isArray(row?.enabledMenus)||row.enabledMenus.includes(id)||(key(role)==='konselor'&&Number(row.menuSchemaVersion||0)<2&&['menu-panduan-kerja','menu-profil'].includes(id))}
+  function placement(config,role,area){const value=rule(config,role)?.placements?.[area];return Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string'&&id))]:null}
+  function select(items,config,role,area,fallback=items){const enabled=items.filter(item=>allowed(config,role,item.id)),ids=placement(config,role,area);return (ids===null?fallback:ids.map(id=>enabled.find(item=>item.id===id))).filter(item=>item&&enabled.some(x=>x.id===item.id)).slice(0,ids===null?Infinity:area==='quick'?4:area==='other'?6:Infinity)}
+  function cached(){try{return JSON.parse(localStorage.getItem('cahayaFeatureManagementCache')||'{}').v||{}}catch{return{}}}
+  return Object.freeze({key,locked,rule,allowed,placement,select,cached});
+});

@@ -72,6 +72,7 @@
       add('menu-kpi-manajer','KPI Manajer Pembinaan Karakter','manajer/pembinaan-karakter-v2.html?view=kpi','Evaluasi');
       add('menu-panduan-kerja','Panduan Kerja','manajer/pembinaan-karakter-v2.html?view=guide','Lainnya');
     }else if(role==='SUPERVISOR'){
+      if(a.supervisedRoles?.includes('KESEHATAN')&&(!a.divisionIds?.length||a.divisionIds.includes('KESEHATAN')))add('menu-supervisor-v2--uks','UKS · Kesehatan Santri','supervisor/uks.html','Manajemen','menu-supervisor-v2');
       if(R.canManageTahsinLevels(role,a))add('menu-penempatan-tahsin','Penempatan Level Tahsin','pendidikan/penempatan-tahsin.html','Manajemen');
       if(R.canManageTahsinLevels(role,a))add('menu-kontrol-publikasi-rapor','Laporan Akademik','supervisor/laporan-akademik.html','Manajemen');
       if(R.canManageTahsinLevels(role,a))add('menu-persetujuan-izin-guru','Persetujuan Izin Guru','pendidikan/izin-guru.html?v=5','Manajemen');
