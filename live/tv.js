@@ -1,5 +1,6 @@
 import {presentStudents,absentStudents,familiarName} from './attendance.mjs';
-import {standings} from '../js/usrah-ranking.mjs';
+import {standings} from '../js/usrah-ranking.mjs?v=dec5';
+import {rubric} from '../js/usrah-rubric.mjs';
 const $ = id => document.getElementById(id);
 const zone = 'Asia/Jakarta';
 const day = date => new Date(+date + 7*3600000).toISOString().slice(0,10);
@@ -150,7 +151,10 @@ function updatePrayerScreen(date, row){
 function build(){
   const old=slides[position];
   const pages=[{channel:'Renungan'},{channel:'Salat'}];
-  if(unit==='putra')pages.push({channel:competition});
+  if(unit==='putra'){
+    pages.push({channel:competition});
+    pages.push({channel:competition,id:'rubrik',title:'Area Penilaian & Skor',rubric:true});
+  }
   for(const [channel,[section,labels]] of Object.entries(categories)){
     if(channel==='Santri')continue;
     if(!snapshot){pages.push({channel});continue;}
@@ -173,7 +177,7 @@ function paint(){
   const s=slides[position];if(!s)return;
   const scene=element('article','scene'), heading=(text)=>scene.append(element('h1','',text));
   const description=(text)=>scene.append(element('p','meta',text));
-  scene.append(element('p','kicker',s.channel==='Renungan'?'Renungan hari ini':s.channel==='Salat'?'Kabupaten Belitung':s.channel===competition?'Lomba Usrah Bersih · 11–21 November 2026':info[s.channel]));
+  scene.append(element('p','kicker',s.channel==='Renungan'?'Renungan hari ini':s.channel==='Salat'?'Kabupaten Belitung':s.channel===competition?'Lomba Usrah Teladan · Hingga 5 Desember 2026':info[s.channel]));
   if(s.absent){
     scene.classList.add('list-screen');
     heading('Santri tidak hadir');
@@ -215,18 +219,36 @@ function paint(){
     heading(p.next?'Menjelang '+names[p.next]:'Jadwal salat');
     if(p.at)scene.append(element('strong','big-time',p.at+' WIB'));
     description(p.next?(p.tomorrow?'Subuh berikutnya · besok':'Waktu salat berikutnya'):'Menunggu jadwal Belitung hari ini.');
+  }else if(s.channel===competition && s.rubric){
+    scene.classList.add('rubric-screen');
+    heading('Area Penilaian & Skor');
+    const table=element('table','rubric-table');
+    table.setAttribute('aria-label','Tujuh aspek penilaian dan skor satu sampai tiga');
+    const head=table.createTHead().insertRow();
+    for(const label of ['Area penilaian','1 POIN','2 POIN','3 POIN']){
+      const cell=element('th','',label);cell.scope='col';head.append(cell);
+    }
+    const body=table.createTBody();
+    for(const aspects of Object.values(rubric))for(const [title,options] of aspects){
+      const row=body.insertRow(),name=element('th','',title);name.scope='row';row.append(name);
+      for(const option of options)row.insertCell().textContent=option;
+    }
+    scene.append(table);
+    scene.append(element('p','rubric-formula','Kamar: total 5 aspek pertama ÷ 15 × 100. Piket & kekompakan: masing-masing skor ÷ 3 × 100.'));
+    description('Nilai dibulatkan · Pemeriksaan mendadak · Bersih setiap hari, kompak bersama!');
   }else if(s.channel===competition){
     heading('Peringkat sementara');
+    if(ranking?.sessions)description(ranking.sessions+' / 75 sesi · Rata-rata nilai skala 0–100');
     if(rankingDown || !ranking || !ranking.sessions)
       description(rankingDown?'Pembaruan peringkat tertunda.':ranking?'Belum ada sesi yang dinilai.':'Memuat peringkat.');
     const chart=element('ol','rank-chart');
     chart.setAttribute('aria-label','Urutan Usrah Bersih');
-    for(const {usrah,rank} of ranking?.rows??Array.from({length:6},(_,i)=>({usrah:i+1}))){
+    for(const {usrah,rank,average} of ranking?.rows??Array.from({length:6},(_,i)=>({usrah:i+1}))){
       const row=element('li','rank-row');
       row.append(element('strong','rank-number',rank?'#'+rank:'—'),element('span','','Usrah '+usrah));
       const track=element('span','rank-track'),bar=element('span','rank-bar');
       bar.style.width=(rank?(7-rank)/6*100:0)+'%';
-      track.append(bar);row.append(track);chart.append(row);
+      track.append(bar);row.append(track,element('strong','rank-score',average==null?'—':new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(average)));chart.append(row);
     }
     scene.append(chart);
   }else if(s.emptySessions){

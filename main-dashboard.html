@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><!-- ROLE_V2_ENTRY_START -->
-<script src="js/role-system-v2.js?v=307"></script>
-<script src="js/role-route-registry-v2.js?v=306"></script>
-<script src="js/role-navigation-v2.js?v=306"></script>
-<script src="js/role-menu-v2.js?v=307"></script>
+<script src="js/role-system-v2.js?v=308"></script>
+<script src="js/role-route-registry-v2.js?v=308"></script>
+<script src="js/role-navigation-v2.js?v=308"></script>
+<script src="js/role-menu-v2.js?v=308"></script>
 <script src="js/role-scope-v2.js?v=221"></script>
 <script src="js/role-entry-v2.js?v=295"></script>
 <!-- ROLE_V2_ENTRY_END -->
@@ -2726,6 +2726,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
       if (menuId === 'menu-chat') return false;
       const active = typeof ensureActiveRole === 'function' ? ensureActiveRole() : '';
       if (typeof featureMenuAllowed === 'function' && !featureMenuAllowed(menuId, [active])) return false;
+      if (canonicalRoleRuntime && menuId === 'menu-usrah-bersih') return window.CahayaRoleNavigationV2.decision(roleV2Session, menuId, 'pembinaan/usrah-bersih.html').ok;
       if (canonicalRoleRuntime) return roleSystemV2.can(active, document.getElementById(menuId)?.dataset.permission || menuId, roleV2Session.activeAssignment);
       // V99: Direktur tidak perlu menunggu otorisasi Firebase untuk shell/menu utama.
       if (active === 'direktur') return menuId === 'menu-chat' || Boolean(document.getElementById(menuId));

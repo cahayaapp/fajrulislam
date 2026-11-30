@@ -4,7 +4,7 @@ import {collection, doc, getFirestore, onSnapshot, runTransaction, serverTimesta
 
 import {rubric, rubricScore} from './usrah-rubric.mjs';
 
-import {standings} from './usrah-ranking.mjs';
+import {standings} from './usrah-ranking.mjs?v=dec5';
 
 const app = initializeApp(window.CAHAYA_CONFIG.firebase);
 const auth = getAuth(app);
@@ -67,9 +67,9 @@ window.addEventListener('hashchange', showPanel);
 
 function updatePeriod() {
   const now = wib(new Date());
-  const open = now >= '2026-11-11T00:00' && now <= '2026-11-21T23:59';
+  const open = now >= '2026-11-11T00:00' && now <= '2026-12-05T23:59';
   button.disabled = busy || !open;
-  el('status').textContent = open ? '' : 'Form dibuka pada 11–21 November 2026 (WIB). Rekap tetap dapat dilihat.';
+  el('status').textContent = open ? '' : 'Form dibuka pada 11 November–5 Desember 2026 (WIB). Rekap tetap dapat dilihat.';
   return open;
 }
 
@@ -102,7 +102,7 @@ function render(records) {
   const ranking = el('ranking');
   ranking.replaceChildren();
   for (const item of standings(summary)) {
-    row(ranking,[item.rank ?? '—','Usrah ' + item.usrah,sessions + '/33',item.average === null ? '—' : format.format(item.average)]);
+    row(ranking,[item.rank ?? '—','Usrah ' + item.usrah,sessions + '/75',item.average === null ? '—' : format.format(item.average)]);
   }
   return summary;
 }
@@ -124,7 +124,7 @@ onAuthStateChanged(auth, user => {
     const summary = render(snapshot.docs.map(item => item.data()));
     const {sessions} = summary;
     el('rekapStatus').textContent = snapshot.metadata.fromCache ? 'Menunggu sinkronisasi dengan server…' :
-      sessions ? sessions + ' dari 33 sesi tercatat.' : 'Belum ada sesi penilaian.';
+      sessions ? sessions + ' dari 75 sesi tercatat.' : 'Belum ada sesi penilaian.';
   }, () => { el('rekapStatus').textContent = 'Rekap gagal dimuat. Periksa koneksi dan akses Firebase, lalu muat ulang halaman.'; });
 });
 
