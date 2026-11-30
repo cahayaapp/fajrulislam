@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><!-- ROLE_V2_ENTRY_START -->
-<script src="../../js/role-system-v2.js?v=206"></script>
+<script src="../../js/role-system-v2.js?v=310"></script>
 <script src="../../js/role-route-registry-v2.js?v=206"></script>
-<script src="../../js/role-navigation-v2.js?v=206"></script>
+<script src="../../js/role-navigation-v2.js?v=310"></script>
 <script src="../../js/role-scope-v2.js?v=206"></script>
 <script src="../../js/role-entry-v2.js?v=295"></script>
 <!-- ROLE_V2_ENTRY_END -->
@@ -2110,13 +2110,13 @@
     // Reuse the six existing information sections; retain the old aggregate URL
     // as a bookmark/permission alias, not a seventh duplicate menu.
     const WALI_INFORMATION_SECTIONS = {
-      kalender: ['Kalender Wali', '📅'], pembelajaran: ['Jadwal Pembelajaran', '📚'],
+      kalender: ['Kalender Pendidikan', '📅'], pembelajaran: ['Jadwal Pembelajaran', '📚'],
       program: ['Program Harian', '🕌'], izin: ['Perizinan Khusus', '📝'],
       barang: ['Penitipan Barang', '📦'], disiplin: ['Tata Tertib Pesantren', '📘']
     };
     Object.entries(WALI_INFORMATION_SECTIONS).forEach(([section, [title, icon]]) => {
-      const id = `menu-informasi-${section}-wali`, url = `informasi-penting.html?section=${section}&v=264`;
-      WALI_MENU_CONFIG[id] = {url, title, parentPermission: 'menu-informasi-penting-wali'};
+      const id = `menu-informasi-${section}-wali`, url = section==='kalender'?'../../kalender.html?mode=view&v=310':`informasi-penting.html?section=${section}&v=264`;
+      WALI_MENU_CONFIG[id] = {url, title, alwaysAllowed: section==='kalender', parentPermission: 'menu-informasi-penting-wali'};
       const item = document.createElement('a');
       item.className = 'nav-item'; item.id = id; item.dataset.menuId = id; item.dataset.pageUrl = url; item.hidden = true;
       item.href = url;

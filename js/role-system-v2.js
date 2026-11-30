@@ -13,7 +13,7 @@
   const ROLE_SET = new Set(ROLE_IDS);
   const UNIT_IDS = new Set(["PUTRA", "PUTRI", "ALL"]);
   const DOMAIN_IDS = new Set(["KEPONDOKAN", "PKBM"]);
-  const BASE_MENUS = ["menu-home", "menu-profil", "menu-panduan-kerja", "menu-kpi-role", "menu-jadwal-role", "menu-psb"];
+  const BASE_MENUS = ["menu-kalender-pendidikan", "menu-home", "menu-profil", "menu-panduan-kerja", "menu-kpi-role", "menu-jadwal-role", "menu-psb"];
 
   const ROLE_DEFINITIONS = Object.freeze({
     GURU_PONDOK: { label: "Guru Pondok", home: "home-guru.html?v=201", legacyRole: "guru" },
@@ -48,7 +48,7 @@
     SARPRAS: [...BASE_MENUS, "menu-dashboard-operasional", "menu-jurnal-sarpras", "menu-checklist-sarpras", "menu-tindak-sarpras"],
     MEDIA: [...BASE_MENUS, "menu-dashboard-operasional", "menu-media", "menu-gallery-dokumentasi", "menu-manajemen-konten"],
     MANAJER: [...BASE_MENUS, "menu-dashboard-operasional", "menu-kontrol-pendidikan", "menu-materi-pembelajaran", "menu-nilai-manajer", "menu-guru-pondok", "menu-informasi-izin-guru", "menu-kpi-guru", "menu-observasi-pembelajaran", "menu-riwayat-temuan", "menu-pembinaan-guru", "menu-absensi-ibadah-guru", "menu-pengaturan-guru-mukim", "menu-absensi-ibadah-naqib", "menu-tindak-akademik", "menu-kpi-manajer", "menu-penempatan-tahsin", "menu-kontrol-pembinaan", "menu-pantau-asesmen", "menu-jurnal-kesehatan", "menu-jurnal-sarpras", "menu-jurnal-pkl", "menu-media"],
-    WALI_SANTRI: ["menu-home", "menu-panduan-kerja"]
+    WALI_SANTRI: ["menu-home", "menu-panduan-kerja", "menu-kalender-pendidikan"]
   });
 
   const SUPERVISOR_DIVISION_MENUS = Object.freeze({

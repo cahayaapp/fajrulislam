@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><!-- ROLE_V2_ENTRY_START -->
-<script src="js/role-system-v2.js?v=308"></script>
+<script src="js/role-system-v2.js?v=310"></script>
 <script src="js/role-route-registry-v2.js?v=308"></script>
-<script src="js/role-navigation-v2.js?v=308"></script>
-<script src="js/role-menu-v2.js?v=308"></script>
+<script src="js/role-navigation-v2.js?v=310"></script>
+<script src="js/role-menu-v2.js?v=310"></script>
 <script src="js/role-scope-v2.js?v=221"></script>
 <script src="js/role-entry-v2.js?v=295"></script>
 <!-- ROLE_V2_ENTRY_END -->
@@ -2726,6 +2726,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
       if (menuId === 'menu-chat') return false;
       const active = typeof ensureActiveRole === 'function' ? ensureActiveRole() : '';
       if (typeof featureMenuAllowed === 'function' && !featureMenuAllowed(menuId, [active])) return false;
+      if (!canonicalRoleRuntime && active && menuId === 'menu-kalender-pendidikan') return true;
       if (canonicalRoleRuntime && menuId === 'menu-usrah-bersih') return window.CahayaRoleNavigationV2.decision(roleV2Session, menuId, 'pembinaan/usrah-bersih.html').ok;
       if (canonicalRoleRuntime) return roleSystemV2.can(active, document.getElementById(menuId)?.dataset.permission || menuId, roleV2Session.activeAssignment);
       // V99: Direktur tidak perlu menunggu otorisasi Firebase untuk shell/menu utama.
@@ -2951,7 +2952,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
     }
 
     function featureMenuAllowed(menuId, roles = [ensureActiveRole()]) {
-      if (menuId === 'menu-home') return true;
+      if (['menu-home','menu-kalender-pendidikan'].includes(menuId)) return true;
       if (menuId === 'menu-admin-features' && roles.some(role => featureRoleKey(role) === 'admin')) return true;
       const rules = featureManagementRulesCache?.roles || {};
       const configured = roles.map(role => ({role:featureRoleKey(role), row:rules[featureRoleKey(role)]})).filter(({row}) => row && Array.isArray(row.enabledMenus));
@@ -3768,6 +3769,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
           }
           authorizedMenuIds = new Set(featureFilteredModel.map(item=>item.id));
           if(!roleSystemV2.resolveSession(pUserSafe,localStorage).psbOperator)authorizedMenuIds.delete('menu-psb');
+        authorizedMenuIds.add('menu-kalender-pendidikan');
         authorizationReady = true;
           window.CahayaUIV2?.enhance(nav);terapkanOtorisasiFiturTambahan();
           bukaHalamanAwalYangDiizinkan();
@@ -3957,6 +3959,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
         );
 
         if(!roleSystemV2.resolveSession(pUserSafe,localStorage).psbOperator)authorizedMenuIds.delete('menu-psb');
+        authorizedMenuIds.add('menu-kalender-pendidikan');
         authorizationReady = true;
 
         document.querySelectorAll('#dynamicMenu .nav-item.menu-akses').forEach(menu => {
@@ -3974,6 +3977,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
 
       } catch (error) {
         if(!roleSystemV2.resolveSession(pUserSafe,localStorage).psbOperator)authorizedMenuIds.delete('menu-psb');
+        authorizedMenuIds.add('menu-kalender-pendidikan');
         authorizationReady = true;
         const active = ensureActiveRole();
         if (active === 'direktur') {

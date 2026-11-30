@@ -12,7 +12,7 @@ for(const fixture of fixtures){
     assert(N.routes[p.path],item.route);assert(N.decision(s,item.permission,item.route).ok,fixture.name+' '+item.label);
     assert.equal(M.resolve(s,item.id,item.route).route,item.route);
     // A Wali cannot access any internal role page or impersonate a menu.
-    if(s.activeRole!=='WALI_SANTRI'&&p.path!=='role-workspace.html')assert(!N.canAccessRoute(R.resolveSession(profile('WALI_SANTRI')),item.route).ok,item.route+' rejects unrelated role');
+    if(s.activeRole!=='WALI_SANTRI'&&p.path!=='role-workspace.html'&&p.path!=='kalender.html')assert(!N.canAccessRoute(R.resolveSession(profile('WALI_SANTRI')),item.route).ok,item.route+' rejects unrelated role');
     for(const prefix of ['', 'docs/']){
       const html=fs.readFileSync(path.join(__dirname,'..',prefix,p.path),'utf8');
       for(const [,src] of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)){
