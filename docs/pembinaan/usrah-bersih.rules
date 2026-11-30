@@ -189,15 +189,24 @@ service cloud.firestore {
     }
     match /usrah_bersih_202611/rekap/sesi/{id} {
       function skor(n) { return n is int && n >= 0 && n <= 100; }
+      function aspek(v, n) {
+        return v is list && v.size() == n && v.hasOnly([1,2,3]);
+      }
+      function rubrikSah(d) {
+        let n = d.kriteria == 'kamar' ? 5 : 1;
+        return !('rubrik' in d) || (d.rubrik is list && d.rubrik.size() == 6
+          && aspek(d.rubrik[0], n) && aspek(d.rubrik[1], n) && aspek(d.rubrik[2], n)
+          && aspek(d.rubrik[3], n) && aspek(d.rubrik[4], n) && aspek(d.rubrik[5], n));
+      }
       function sah() {
         let d = request.resource.data;
         let lokal = d.waktu + duration.value(7, 'h');
-        return d.keys().hasOnly(['kriteria','nilai','waktu','penilai','akun','disimpan'])
+        return d.keys().hasOnly(['kriteria','nilai','rubrik','waktu','penilai','akun','disimpan'])
           && lokal.year() == 2026 && lokal.month() == 11 && lokal.day() >= 11 && lokal.day() <= 21
           && d.waktu <= request.time && d.disimpan == request.time
           && request.time < timestamp.date(2026,11,22) - duration.value(7,'h')
           && d.akun == request.auth.token.email
-          && d.kriteria in ['kamar','piket','kompak']
+          && d.kriteria in ['kamar','piket','kompak'] && rubrikSah(d)
           && d.penilai in ['Abah Multazam Zakaria','Abi Dandy',"Mu'allim Zaky"]
           && id.matches('2026-11-(1[1-9]|2[01])-' + d.kriteria)
           && int(id.split('-')[2]) == lokal.day()

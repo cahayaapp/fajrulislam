@@ -2,6 +2,8 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase
 import {getAuth, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {collection, doc, getFirestore, onSnapshot, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
+import {rubric, rubricScore} from './usrah-rubric.mjs';
+
 import {standings} from './usrah-ranking.mjs';
 
 const app = initializeApp(window.CAHAYA_CONFIG.firebase);
@@ -22,6 +24,33 @@ let unsubscribe;
 let busy = false;
 
 const criteria = {kamar:'Kamar', piket:'Tempat piket', kompak:'Kekompakan anggota'};
+
+function renderRubric() {
+  const container = el('rubrik');
+  container.replaceChildren();
+  const kind = fields.kriteria.value;
+  if (!rubric[kind]) return;
+  for (const group of groups) {
+    const box = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = 'Usrah ' + group;
+    box.append(legend);
+    rubric[kind].forEach(([title, options], index) => {
+      const label = document.createElement('label');
+      label.textContent = title;
+      const select = document.createElement('select');
+      select.name = `usrah${group}_${index}`;
+      select.required = true;
+      select.add(new Option('Pilih kondisi', ''));
+      options.forEach((text, i) => select.add(new Option(`${i + 1} — ${text}`, String(i + 1))));
+      label.append(select);
+      box.append(label);
+    });
+    container.append(box);
+  }
+}
+fields.kriteria.addEventListener('change', renderRubric);
+renderRubric();
 
 function showPanel() {
   const links = Array.from(document.querySelectorAll('.switcher a'));
@@ -66,7 +95,7 @@ function render(records) {
     }
     sessions++;
     nilai.forEach((score,index) => { sums[index] += score; });
-    row(detail, [when, criteria[kriteria], penilai, ...nilai, akun.split('@')[0]]);
+    row(detail, [when, criteria[kriteria], penilai, ...nilai.map((score, i) => record.rubrik ? score + ' (' + record.rubrik[i].join(' / ') + ')' : score), akun.split('@')[0]]);
   }
   el('arsip').hidden = !archive.rows.length;
   const summary = {sessions, sums};
@@ -109,10 +138,11 @@ form.addEventListener('submit', async event => {
     return;
   }
   const kriteria = fields.kriteria.value;
-  const nilai = groups.map(group => fields['usrah' + group].valueAsNumber);
   if (!form.reportValidity()) return;
+  const rubrik = groups.map(group => rubric[kriteria].map((_, i) => Number(fields[`usrah${group}_${i}`].value)));
+  const nilai = rubrik.map(choices => rubricScore(kriteria, choices));
   const ref = doc(scores, local.slice(0,10) + '-' + kriteria);
-  const record = {kriteria,nilai,waktu,penilai:fields.penilai.value,akun:auth.currentUser.email,disimpan:serverTimestamp()};
+  const record = {kriteria,nilai,rubrik,waktu,penilai:fields.penilai.value,akun:auth.currentUser.email,disimpan:serverTimestamp()};
   busy = true;
   for (const field of fields) field.disabled = true;
   message.textContent = 'Menyimpan…';
@@ -125,8 +155,8 @@ form.addEventListener('submit', async event => {
         sums:summary.sums.map((sum,i) => sum+nilai[i]),lastSession:ref.id});
     });
     message.textContent = 'Sesi ' + criteria[kriteria] + ' untuk Usrah 1–6 tersimpan.';
-    for (const group of groups) fields['usrah' + group].value = '';
     fields.kriteria.value = '';
+    renderRubric();
   } catch (error) {
     message.textContent = error.message === 'sesi-terisi' ? 'Sesi untuk kriteria dan tanggal ini sudah tercatat. Lihat rincian di rekap.' :
       'Nilai belum tersimpan. Periksa waktu pemeriksaan, koneksi, dan akses Firebase.';
