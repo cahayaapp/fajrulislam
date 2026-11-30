@@ -153,7 +153,6 @@ function build(){
   const pages=[{channel:'Renungan'},{channel:'Salat'}];
   if(unit==='putra'){
     pages.push({channel:competition});
-    pages.push({channel:competition,id:'rubrik',title:'Area Penilaian & Skor',rubric:true});
   }
   for(const [channel,[section,labels]] of Object.entries(categories)){
     if(channel==='Santri')continue;
@@ -219,25 +218,9 @@ function paint(){
     heading(p.next?'Menjelang '+names[p.next]:'Jadwal salat');
     if(p.at)scene.append(element('strong','big-time',p.at+' WIB'));
     description(p.next?(p.tomorrow?'Subuh berikutnya · besok':'Waktu salat berikutnya'):'Menunggu jadwal Belitung hari ini.');
-  }else if(s.channel===competition && s.rubric){
-    scene.classList.add('rubric-screen');
-    heading('Area Penilaian & Skor');
-    const table=element('table','rubric-table');
-    table.setAttribute('aria-label','Tujuh aspek penilaian dan skor satu sampai tiga');
-    const head=table.createTHead().insertRow();
-    for(const label of ['Area penilaian','1 POIN','2 POIN','3 POIN']){
-      const cell=element('th','',label);cell.scope='col';head.append(cell);
-    }
-    const body=table.createTBody();
-    for(const aspects of Object.values(rubric))for(const [title,options] of aspects){
-      const row=body.insertRow(),name=element('th','',title);name.scope='row';row.append(name);
-      for(const option of options)row.insertCell().textContent=option;
-    }
-    scene.append(table);
-    scene.append(element('p','rubric-formula','Kamar: total 5 aspek pertama ÷ 15 × 100. Piket & kekompakan: masing-masing skor ÷ 3 × 100.'));
-    description('Nilai dibulatkan · Pemeriksaan mendadak · Bersih setiap hari, kompak bersama!');
   }else if(s.channel===competition){
-    heading('Peringkat sementara');
+    scene.classList.add('competition-screen');
+    heading('Peringkat & Panduan Penilaian');
     if(ranking?.sessions)description(ranking.sessions+' / 75 sesi · Rata-rata nilai skala 0–100');
     if(rankingDown || !ranking || !ranking.sessions)
       description(rankingDown?'Pembaruan peringkat tertunda.':ranking?'Belum ada sesi yang dinilai.':'Memuat peringkat.');
@@ -250,7 +233,27 @@ function paint(){
       bar.style.width=(rank?(7-rank)/6*100:0)+'%';
       track.append(bar);row.append(track,element('strong','rank-score',average==null?'—':new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(average)));chart.append(row);
     }
-    scene.append(chart);
+    const layout=element('div','competition-layout');
+    const rankingPanel=element('section','competition-ranking');
+    rankingPanel.append(element('h2','','Peringkat sementara'),chart);
+    const guide=element('section','competition-guide');
+    guide.append(element('h2','','Area Penilaian & Skor'));
+    const table=element('table','rubric-table');
+    table.setAttribute('aria-label','Tujuh aspek penilaian dan skor satu sampai tiga');
+    const head=table.createTHead().insertRow();
+    for(const label of ['Area penilaian','1 POIN','2 POIN','3 POIN']){
+      const cell=element('th','',label);cell.scope='col';head.append(cell);
+    }
+    const body=table.createTBody();
+    for(const aspects of Object.values(rubric))for(const [title,options] of aspects){
+      const row=body.insertRow(),name=element('th','',title);name.scope='row';row.append(name);
+      for(const option of options)row.insertCell().textContent=option;
+    }
+    guide.append(table);
+    layout.append(rankingPanel,guide);
+    scene.append(layout);
+    scene.append(element('p','rubric-formula','Kamar: total 5 aspek pertama ÷ 15 × 100. Piket & kekompakan: masing-masing skor ÷ 3 × 100. Nilai dibulatkan.'));
+
   }else if(s.emptySessions){
     heading(s.channel==='Program'?'Kehadiran program naqib':'Kehadiran KBM');
     description(!snapshot?'Menunggu ringkasan hari ini.':s.hasSessions?'Belum ada santri tercatat hadir. Lihat daftar Tidak Hadir.':'Belum ada sesi yang tercatat hari ini.');
