@@ -2052,7 +2052,7 @@ body.director-home-shell .cahaya-page-loader{inset:0!important}
 <style>
 body.admin-brand-shell .sidebar{background:linear-gradient(160deg,#12385f,#0b2543)!important}body.admin-brand-shell .nav-item.active{background:linear-gradient(100deg,#2474b866,#e7a72f26)!important;border-color:#e7a72f66!important;box-shadow:inset 3px 0 #f4c75e!important}body.admin-brand-shell .main-content{background:#f4f8ff!important}
 </style>
-<script src="js/feature-management.js?v=311"></script>
+<script src="js/feature-management.js?v=312"></script>
 <style>.feature-sidebar-hidden{display:none!important}</style>
 </head>
 <body class="cahaya-shell-page">
@@ -2524,27 +2524,16 @@ const mobileUtilityIcon = {
 function getMobileUtilityItems() {
   const active = typeof ensureActiveRole === 'function' ? ensureActiveRole() : '';
   const configured=window.CahayaFeatures.placement(featureManagementRulesCache,active,'bottom');
-  if(configured!==null){
-    const lookup=id=>{const link=document.getElementById(id);return link&&bolehAksesMenu(id)?{id,label:link.textContent.trim(),icon:mobileUtilityIcon.menu}:null};
-    const slots=Array.from({length:3},(_,i)=>lookup(configured[i]));
-    return [slots[0],slots[1],{id:'menu-home',label:'Beranda',icon:mobileUtilityIcon.homeDirector,center:true},slots[2],{id:'utility-menu',label:'Lainnya',icon:mobileUtilityIcon.menu}].filter(Boolean);
-  }
-  /* Guru: golden aa92614 shell, with only the approved five-item nav mapping. */
-  if (active === 'guru') {
-    return [
-      { id:'global-jadwal', label:'Jadwal', icon:mobileUtilityIcon.calendar },
-      { id:'global-kpi', label:'KPI', icon:mobileUtilityIcon.kpi },
-      { id:'menu-home', label:'Beranda', icon:mobileUtilityIcon.homeDirector, center:true },
-      { id:'utility-menu', label:'Lainnya', icon:mobileUtilityIcon.menu }
-    ];
-  }
-  /* Preserve the current navigation contract for every non-Guru role. */
-  return [
-    { id:'global-jadwal', label:'Jadwal', icon:mobileUtilityIcon.calendar },
-    { id:'global-kpi', label:'KPI', icon:mobileUtilityIcon.kpi },
-    { id:'menu-home', label:'Beranda', icon:mobileUtilityIcon.homeDirector, center:true },
-    { id:'utility-menu', label:'Lainnya', icon:mobileUtilityIcon.menu }
-  ];
+  const lookup=id=>{
+    if(id==='global-jadwal'||id==='global-kpi'){
+      const target=resolveGlobalBottomTarget(id==='global-jadwal'?'jadwal':'kpi');
+      return target&&target!=='menu-home'&&bolehAksesMenu(target)?{id,destination:target,label:id==='global-jadwal'?'Jadwal':'KPI',icon:id==='global-jadwal'?mobileUtilityIcon.calendar:mobileUtilityIcon.kpi}:null;
+    }
+    const link=document.getElementById(id);return link&&bolehAksesMenu(id)?{id,label:id==='menu-profil'?'Profil':link.textContent.trim(),icon:id==='menu-profil'?mobileUtilityIcon.profile:mobileUtilityIcon.menu}:null;
+  };
+  const defaults=['global-jadwal','global-kpi','menu-profil','menu-kalender-pendidikan',...document.querySelectorAll('#dynamicMenu .nav-item[id]')].map(item=>lookup(typeof item==='string'?item:item.id));
+  defaults.push({id:'utility-back',label:'Kembali',icon:mobileUtilityIcon.calendar},{id:'utility-search',label:'Cari Menu',icon:mobileUtilityIcon.menu});
+  return window.CahayaFeatures.fiveBottom(configured===null?defaults:configured.map(lookup),defaults,{id:'menu-home',label:'Beranda',icon:mobileUtilityIcon.homeDirector,center:true},{id:'utility-menu',label:'Lainnya',icon:mobileUtilityIcon.menu});
 }
 
 function resolveGlobalBottomTarget(kind){
@@ -2657,6 +2646,8 @@ function openMobileShortcut(menuId) {
     loadPage('home-guru.html?v=202&openSchedule=1', document.getElementById('menu-home'));
     return;
   }
+  if(menuId==='utility-back'){window.cahayaGoBack();return;}
+  if(menuId==='utility-search'){toggleSidebar();document.querySelector('#mainSidebar input[type=search]')?.focus();return;}
   if (menuId === 'utility-menu') { toggleSidebar(); return; }
   if (!bolehAksesMenu(menuId)) { tampilkanPesanTidakBerwenang(menuId); return; }
   openAuthorizedMenu(menuId);
@@ -4097,7 +4088,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
     // Halaman yang sudah dibuka disimpan sebagai iframe hidup. Saat kembali,
     // halaman tidak dimuat ulang sehingga query Firebase dan state form tidak berulang.
     // =========================================================
-    const CAHAYA_RELEASE = '20261122-v308';
+    const CAHAYA_RELEASE = '20261130-v312';
     const CAHAYA_PAGE_CACHE_MAX = 10;
     const cahayaPageFrames = new Map();
 
@@ -4248,6 +4239,47 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
       clear(prefix=''){for(const k of [...this._m.keys()])if(!prefix||k.startsWith(prefix))this._m.delete(k)}
     };
 
+    let cahayaRestoringHistory=false;
+    const cahayaHistorySession=history.state?.cahayaSession||String(Date.now())+'-'+Math.random().toString(36).slice(2);
+    function cahayaHistoryScope(){return JSON.stringify([ensureActiveRole(),canonicalRoleRuntime?roleV2Session.activeAssignment:null,pUserSafe?.username||''])}
+    function rememberCahayaPage(url,id,role){
+      if(cahayaRestoringHistory)return;
+      const previous=history.state,scope=cahayaHistoryScope(),page={url,id,role,scope};
+      if(previous?.cahayaSession===cahayaHistorySession&&previous.cahayaPage?.scope===scope){
+        if(cahayaPageKey(previous.cahayaPage.url,role)===cahayaPageKey(url,role))return;
+        history.pushState({cahayaSession:cahayaHistorySession,cahayaDepth:(previous.cahayaDepth||0)+1,cahayaPage:page},'');
+      }else{
+        const first={cahayaSession:cahayaHistorySession,cahayaDepth:0,cahayaPage:page};
+        if(id==='menu-psb'){
+          const homeUrl=canonicalRoleRuntime?roleSystemV2.homeFor(role,roleV2Session.activeAssignment):(ambilUrlDariMenu(document.getElementById('menu-home'))||'home.html');
+          history.replaceState({...first,cahayaPage:{...page,id:'menu-home',url:homeUrl}},'');
+          history.pushState({...first,cahayaDepth:1},'');
+        }else history.replaceState(first,'');
+      }
+    }
+    window.cahayaPushLayer=function(layer){
+      const current=history.state;
+      if(current?.cahayaSession!==cahayaHistorySession||current.cahayaPage?.id!=='menu-psb')return;
+      if(JSON.stringify(current.cahayaLayer||null)===JSON.stringify(layer))return;
+      history.pushState({...current,cahayaDepth:(current.cahayaDepth||0)+1,cahayaLayer:layer},'');
+    };
+    window.cahayaGoBack=function(){
+      if(history.state?.cahayaSession===cahayaHistorySession&&history.state.cahayaDepth>0)history.back();
+      else openAuthorizedMenu('menu-home');
+    };
+    addEventListener('popstate',event=>{
+      const state=event.state;
+      if(state?.cahayaSession!==cahayaHistorySession||!state.cahayaPage)return;
+      const page=state.cahayaPage;
+      if(page.scope!==cahayaHistoryScope()||!bolehAksesMenu(page.id)){openAuthorizedMenu('menu-home');return;}
+      const element=document.getElementById(page.id);if(!element)return;
+      cahayaRestoringHistory=true;
+      try{loadPage(page.url,element)}finally{cahayaRestoringHistory=false}
+      const frame=currentContentFrame();
+      const restore=()=>{try{frame?.contentWindow?.restorePsbNavigation?.(state.cahayaLayer||null)}catch(_){}};
+      if(page.id==='menu-psb'){restore();frame?.addEventListener('load',restore,{once:true})}
+    });
+
     function loadPage(url, el) {
       let menuElement = (el && el.classList && el.classList.contains('menu-akses'))
         ? el
@@ -4296,6 +4328,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
         }
       }
 
+      rememberCahayaPage(url,menuElement.id,activeRoleForPage);
       document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
       if (menuElement.classList.contains('nav-item')) menuElement.classList.add('active');
       document.querySelectorAll('#dynamicMenu [aria-current]').forEach(item=>item.removeAttribute('aria-current'));
@@ -4317,6 +4350,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
       }
 
       if (activateCachedFrame(key, menuId, url)) {
+        if(menuId==='menu-psb'&&!cahayaRestoringHistory)currentContentFrame()?.contentWindow?.restorePsbNavigation?.(null);
         document.getElementById('currentPageTitle').textContent = "CAHAYA APP";
         if (window.innerWidth <= 900) {
           document.getElementById('mainSidebar').classList.remove('open');

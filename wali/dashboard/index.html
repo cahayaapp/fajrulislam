@@ -1804,7 +1804,7 @@
   <meta name="cahaya-build" content="20260820-v62">
 
   <link rel="stylesheet" href="../../css/cahaya-signature-v87.css?v=87" />
-<script src="../../js/feature-management.js?v=311"></script>
+<script src="../../js/feature-management.js?v=312"></script>
 <style>.feature-sidebar-hidden{display:none!important}</style>
 </head>
 
@@ -2252,17 +2252,14 @@ ${'</bo' + 'dy></ht' + 'ml>'}`;
 
     function getWaliMobileUtilityItems() {
       const selected=window.CahayaFeatures.placement(waliFeatureConfig,'WALI_SANTRI','bottom');
-      if(selected!==null){
-        const lookup=id=>id==='utility-kabar'?{id,label:'Kabar Ananda',icon:waliMobileUtilityIcon.kabar}:isWaliMenuAllowed(id)?{id,label:WALI_MENU_CONFIG[id].title,icon:waliMobileUtilityIcon.menu}:null;
-        const slots=selected.slice(0,3).map(lookup);
-        return [slots[0],slots[1],{id:WALI_HOME_MENU_ID,label:'Beranda',icon:waliMobileUtilityIcon.home},slots[2],{id:'utility-menu',label:'Lainnya',icon:waliMobileUtilityIcon.menu}].filter(item=>item&&(item.id==='utility-menu'||window.CahayaFeatures.allowed(waliFeatureConfig,'WALI_SANTRI',item.id)));
-      }
-      const items = [];
-      if (isWaliMenuAllowed('menu-beranda-wali')) items.push({id:'menu-beranda-wali',label:'Beranda',icon:waliMobileUtilityIcon.home});
-      if (isWaliMenuAllowed('menu-perizinan-wali')) items.push({id:'menu-perizinan-wali',label:'Izin',icon:waliMobileUtilityIcon.permit});
-      if(window.CahayaFeatures.allowed(waliFeatureConfig,'WALI_SANTRI','utility-kabar'))items.push({id:'utility-kabar',label:'Kabar Ananda',icon:waliMobileUtilityIcon.kabar});
-      items.push({id:'utility-menu',label:'Menu',icon:waliMobileUtilityIcon.menu});
-      return items;
+      const lookup=id=>{
+        if(id==='utility-profile')return{id,label:'Profil',icon:waliMobileUtilityIcon.profile};
+        if(id==='utility-kabar')return window.CahayaFeatures.allowed(waliFeatureConfig,'WALI_SANTRI',id)?{id,label:'Kabar Ananda',icon:waliMobileUtilityIcon.kabar}:null;
+        return isWaliMenuAllowed(id)&&document.getElementById(id)?.dataset.moduleDisabled!=='true'?{id,label:id==='menu-perizinan-wali'?'Izin':WALI_MENU_CONFIG[id].title,icon:id==='menu-perizinan-wali'?waliMobileUtilityIcon.permit:waliMobileUtilityIcon.menu}:null;
+      };
+      const defaults=['menu-perizinan-wali','utility-kabar','utility-profile','menu-informasi-kalender-wali',...Object.keys(WALI_MENU_CONFIG)].map(lookup);
+      defaults.push({id:'utility-back',label:'Kembali',icon:waliMobileUtilityIcon.menu});
+      return window.CahayaFeatures.fiveBottom(selected===null?defaults:selected.map(lookup),defaults,{id:WALI_HOME_MENU_ID,label:'Beranda',icon:waliMobileUtilityIcon.home,primary:true},{id:'utility-menu',label:'Lainnya',icon:waliMobileUtilityIcon.menu});
     }
 
     function renderWaliMobileShortcuts() {
@@ -2296,6 +2293,7 @@ ${'</bo' + 'dy></ht' + 'ml>'}`;
     }
 
     function openWaliMobileShortcut(menuId) {
+      if(menuId==='utility-back'){openWaliHome();return;}
       if (menuId === 'utility-menu') { toggleSidebar(); return; }
       if (menuId === 'utility-kabar') { openWaliKabarFromBottom(); return; }
       if (menuId === 'utility-profile') { document.getElementById('navProfil')?.click(); setWaliMobileBottomActive('utility-profile'); return; }

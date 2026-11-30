@@ -46,6 +46,7 @@ const server=http.createServer((req,res)=>{
       await page.goto(origin+'/wali/dashboard/index.html');
       await page.waitForFunction(()=>document.getElementById('studentNameLabel')?.textContent==='AKBAR PRAYOGA');
       const home=page.locator('#contentFrame').contentFrame();await home.locator('#mobileRoleHome').waitFor();
+      const bottom=await page.locator('#waliMobileBottomNav button').evaluateAll(els=>els.map(el=>el.dataset.menuId));assert.equal(bottom.length,5);assert.equal(bottom[2],'menu-beranda-wali');
       await page.evaluate(async()=>{
         const original=db.collection.bind(db);
         const config={roles:{'wali-santri':{menuSchemaVersion:3,enabledMenus:Object.keys(WALI_MENU_CONFIG).filter(id=>id!=='menu-jurnal-liburan-wali'),placements:{quick:['menu-perizinan-wali','menu-informasi-kalender-wali'],sidebar:['menu-perizinan-wali'],bottom:['menu-perizinan-wali','menu-informasi-kalender-wali','menu-mentoring-wali']}}}};
