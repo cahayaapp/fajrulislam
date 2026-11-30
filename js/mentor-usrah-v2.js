@@ -77,18 +77,21 @@ async function deleteAssessment(id,name,date){
  try{
   requireScope(usrah,name);
   if(!id||/[.#$\[\]\/]/.test(id))throw new Error('INVALID_DRAFT_ID');
-  if(!window.confirm(`Hapus asesmen ${name} tanggal ${date} (${usrah}) dari daftar tindak lanjut?\n\nPastikan ini asesmen yang salah. Asesmen yang sudah selesai ditindaklanjuti tidak dapat dihapus di sini.`))return;
+  if(!window.confirm(`Hapus asesmen ${name} tanggal ${date} (${usrah}) dari daftar tindak lanjut?\n\nAsesmen akan dikeluarkan dari daftar ini. Jika sudah ditindaklanjuti, riwayat hasil mentoring tetap disimpan.`))return;
   requireScope(usrah,name);busy=true;
   $('formUsrah').disabled=true;$('saveMentoring').disabled=true;
   document.querySelectorAll('[data-delete-draft]').forEach(b=>b.disabled=true);
   const deletedAt=new Date().toISOString();
   const result=await runTransaction(ref(db,`${selfPath(usrah)}/${id}`),current=>{
    requireScope(usrah,name);
-   if(!current||current.status!=='DRAFT'||current.usrah!==usrah||current.namaSantri!==name||current.tanggal!==date)return;
+   // A cold RTDB cache can initially be null. Return null to let the server
+   // compare-and-retry against the actual record instead of aborting locally.
+   if(current===null)return null;
+   if(!current||!['DRAFT','FINAL'].includes(current.status)||current.usrah!==usrah||current.namaSantri!==name||current.tanggal!==date)return;
    return {...current,status:'DELETED',deletedAt,deletedBy:identity.id,deletedByName:identity.name};
   },{applyLocally:false});
   ctx.assertCurrent();
-  if(!result.committed){toast('Asesmen sudah berubah atau ditindaklanjuti. Daftar diperbarui.');await loadQueue();return}
+  if(!result.committed){toast('Data asesmen sudah berubah. Periksa kembali nama dan tanggal pada daftar.');await loadQueue();return}
   if(activeDraft?.id===id){clearSavedDraft(usrah,name,date);clearForm()}
   else{try{draftStore?.removeItem(draftKey(usrah,name,date))}catch{}}
   await loadQueue();toast('Asesmen dihapus dari daftar tindak lanjut.');
