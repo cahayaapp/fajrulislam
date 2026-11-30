@@ -190,7 +190,7 @@ service cloud.firestore {
     match /usrah_bersih_202611/rekap/sesi/{id} {
       function skor(n) { return n is int && n >= 0 && n <= 100; }
       function aspek(v, n) {
-        return v is list && v.size() == n && v.hasOnly([1,2,3]);
+        return v is map && v.keys().hasOnly(['skor']) && v.skor is list && v.skor.size() == n && v.skor.hasOnly([1,2,3]);
       }
       function rubrikSah(d) {
         let n = d.kriteria == 'kamar' ? 5 : 1;
@@ -219,6 +219,14 @@ service cloud.firestore {
       allow read: if anggota();
       allow create: if anggota() && sah()
         && getAfter(ranking()).data.lastSession == id;
+    }
+    // Public projection contains only competition scores, never judge identity.
+    match /usrah_bersih_202611/rekap/aspek/{id} {
+      allow read: if true;
+      allow create: if anggota()
+        && request.resource.data.keys().hasOnly(['kriteria','rubrik'])
+        && request.resource.data.kriteria == getAfter(/databases/$(database)/documents/usrah_bersih_202611/rekap/sesi/$(id)).data.kriteria
+        && request.resource.data.rubrik == getAfter(/databases/$(database)/documents/usrah_bersih_202611/rekap/sesi/$(id)).data.rubrik;
     }
     match /usrah_bersih_202611/rekap {
       allow get: if true;

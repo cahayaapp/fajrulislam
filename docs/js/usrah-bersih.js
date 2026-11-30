@@ -95,7 +95,7 @@ function render(records) {
     }
     sessions++;
     nilai.forEach((score,index) => { sums[index] += score; });
-    row(detail, [when, criteria[kriteria], penilai, ...nilai.map((score, i) => record.rubrik ? score + ' (' + record.rubrik[i].join(' / ') + ')' : score), akun.split('@')[0]]);
+    row(detail, [when, criteria[kriteria], penilai, ...nilai.map((score, i) => record.rubrik ? score + ' (' + record.rubrik[i].skor.join(' / ') + ')' : score), akun.split('@')[0]]);
   }
   el('arsip').hidden = !archive.rows.length;
   const summary = {sessions, sums};
@@ -142,7 +142,8 @@ form.addEventListener('submit', async event => {
   const rubrik = groups.map(group => rubric[kriteria].map((_, i) => Number(fields[`usrah${group}_${i}`].value)));
   const nilai = rubrik.map(choices => rubricScore(kriteria, choices));
   const ref = doc(scores, local.slice(0,10) + '-' + kriteria);
-  const record = {kriteria,nilai,rubrik,waktu,penilai:fields.penilai.value,akun:auth.currentUser.email,disimpan:serverTimestamp()};
+  const detailRubrik = rubrik.map(skor => ({skor}));
+  const record = {kriteria,nilai,rubrik:detailRubrik,waktu,penilai:fields.penilai.value,akun:auth.currentUser.email,disimpan:serverTimestamp()};
   busy = true;
   for (const field of fields) field.disabled = true;
   message.textContent = 'Menyimpan…';
@@ -151,6 +152,7 @@ form.addEventListener('submit', async event => {
       if ((await transaction.get(ref)).exists()) throw new Error('sesi-terisi');
       const summary = (await transaction.get(publicRanking)).data() ?? {sessions:0, sums:groups.map(() => 0)};
       transaction.set(ref,record);
+      transaction.set(doc(publicRanking, 'aspek', ref.id), {kriteria,rubrik:detailRubrik});
       transaction.set(publicRanking,{sessions:summary.sessions+1,
         sums:summary.sums.map((sum,i) => sum+nilai[i]),lastSession:ref.id});
     });

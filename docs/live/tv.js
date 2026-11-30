@@ -1,6 +1,6 @@
 import {presentStudents,absentStudents,familiarName} from './attendance.mjs';
 import {standings} from '../js/usrah-ranking.mjs?v=dec5';
-import {rubric} from '../js/usrah-rubric.mjs';
+import {aspectSummary} from '../js/usrah-aspect-summary.mjs';
 const $ = id => document.getElementById(id);
 const zone = 'Asia/Jakarta';
 const day = date => new Date(+date + 7*3600000).toISOString().slice(0,10);
@@ -220,40 +220,23 @@ function paint(){
     description(p.next?(p.tomorrow?'Subuh berikutnya · besok':'Waktu salat berikutnya'):'Menunggu jadwal Belitung hari ini.');
   }else if(s.channel===competition){
     scene.classList.add('competition-screen');
-    heading('Peringkat & Panduan Penilaian');
-    if(ranking?.sessions)description(ranking.sessions+' / 75 sesi · Rata-rata nilai skala 0–100');
-    if(rankingDown || !ranking || !ranking.sessions)
-      description(rankingDown?'Pembaruan peringkat tertunda.':ranking?'Belum ada sesi yang dinilai.':'Memuat peringkat.');
-    const chart=element('ol','rank-chart');
-    chart.setAttribute('aria-label','Urutan Usrah Bersih');
-    for(const {usrah,rank,average} of ranking?.rows??Array.from({length:6},(_,i)=>({usrah:i+1}))){
-      const row=element('li','rank-row');
-      row.append(element('strong','rank-number',rank?'#'+rank:'—'),element('span','','Usrah '+usrah));
-      const track=element('span','rank-track'),bar=element('span','rank-bar');
-      bar.style.width=(rank?(7-rank)/6*100:0)+'%';
-      track.append(bar);row.append(track,element('strong','rank-score',average==null?'—':new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(average)));chart.append(row);
-    }
-    const layout=element('div','competition-layout');
-    const rankingPanel=element('section','competition-ranking');
-    rankingPanel.append(element('h2','','Peringkat sementara'),chart);
-    const guide=element('section','competition-guide');
-    guide.append(element('h2','','Area Penilaian & Skor'));
-    const table=element('table','rubric-table');
-    table.setAttribute('aria-label','Tujuh aspek penilaian dan skor satu sampai tiga');
+    heading('Skor per Aspek · Usrah 1–6');
+    description(rankingDown?'Pembaruan nilai tertunda.':ranking?ranking.sessions+' / 75 sesi · Rincian aspek: rata-rata skor 1–3':'Memuat nilai…');
+    const table=element('table','rubric-table score-board');
+    table.setAttribute('aria-label','Skor setiap aspek dan total per usrah');
     const head=table.createTHead().insertRow();
-    for(const label of ['Area penilaian','1 POIN','2 POIN','3 POIN']){
+    for(const label of ['Usrah','Lantai','Ranjang','Lemari','Teras','Pakaian','Area piket','Kompak','Total /21','Rekap /100']){
       const cell=element('th','',label);cell.scope='col';head.append(cell);
     }
-    const body=table.createTBody();
-    for(const aspects of Object.values(rubric))for(const [title,options] of aspects){
-      const row=body.insertRow(),name=element('th','',title);name.scope='row';row.append(name);
-      for(const option of options)row.insertCell().textContent=option;
+    const body=table.createTBody(),format=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2});
+    for(const row of ranking?.rows??Array.from({length:6},(_,i)=>({usrah:i+1}))){
+      const detail=ranking?.aspects?.[row.usrah-1];
+      const tr=body.insertRow(),name=element('th','','Usrah '+row.usrah);name.scope='row';tr.append(name);
+      for(const value of [...(detail?.aspects??Array(7).fill(null)),detail?.total,row.average])tr.insertCell().textContent=value==null?'—':format.format(value);
     }
-    guide.append(table);
-    layout.append(rankingPanel,guide);
-    scene.append(layout);
-    scene.append(element('p','rubric-formula','Kamar: total 5 aspek pertama ÷ 15 × 100. Piket & kekompakan: masing-masing skor ÷ 3 × 100. Nilai dibulatkan.'));
-
+    scene.append(table);
+    scene.append(element('p','rubric-formula','Total /21 = jumlah rata-rata tujuh aspek. Rekap /100 = nilai keseluruhan, termasuk penilaian lama.'));
+    description('— = rincian aspek belum tersedia. Nilai lama tetap masuk rekap; tidak dibagi atau diubah menjadi skor aspek.');
   }else if(s.emptySessions){
     heading(s.channel==='Program'?'Kehadiran program naqib':'Kehadiran KBM');
     description(!snapshot?'Menunggu ringkasan hari ini.':s.hasSessions?'Belum ada santri tercatat hadir. Lihat daftar Tidak Hadir.':'Belum ada sesi yang tercatat hari ini.');
@@ -335,7 +318,17 @@ async function updateRanking(){
     const fields=(await json(url)).fields;
     const sessions=Number(fields.sessions.integerValue);
     const sums=fields.sums.arrayValue.values.map(v=>Number(v.integerValue));
-    ranking={sessions,rows:standings({sessions,sums})};
+    const records=[];
+    let pageToken='';
+    do{
+      const result=await json(url+'/aspek?pageSize=100'+(pageToken?'&pageToken='+encodeURIComponent(pageToken):''));
+      for(const doc of result.documents??[]){
+        const f=doc.fields;
+        records.push({kriteria:f.kriteria.stringValue,rubrik:f.rubrik.arrayValue.values.map(v=>v.mapValue.fields.skor.arrayValue.values.map(n=>Number(n.integerValue)))});
+      }
+      pageToken=result.nextPageToken??'';
+    }while(pageToken);
+    ranking={sessions,rows:standings({sessions,sums}),aspects:aspectSummary(records)};
     rankingDown=false;
   }catch{rankingDown=true;}
   if(slides[position]?.channel===competition)paint();
