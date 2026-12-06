@@ -1,6 +1,10 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),cp=require('node:child_process');
 const read=f=>fs.readFileSync(f,'utf8');
+for(const file of ['main-dashboard.html','role-workspace.html','kesehatan/sop.html','kesehatan/pemeriksaan.html','kesehatan/perizinan-uks.html']){
+ for(const [,version] of read(file).matchAll(/js\/role-(?:system|route-registry|navigation|menu)-v2\.js\?v=(\d+)/g))assert.equal(version,'312',file+' must refresh cached UKS menu scripts');
+ assert.equal(read(file),read('docs/'+file));
+}
 const exam=read('kesehatan/pemeriksaan.html'),permit=read('kesehatan/perizinan-uks.html');
 const roster={};
 vm.createContext(roster);
