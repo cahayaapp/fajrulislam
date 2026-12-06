@@ -23,6 +23,6 @@ for(const prefix of ['', 'docs/']){
 }
 for(const file of ['home.html','js/role-entry-v2.js','js/cahaya-ui-v2.js','js/mobile-home-v2.js','downloads/sop-poskestren.docx'])assert(fs.readFileSync(file).equals(fs.readFileSync('docs/'+file)));
 const mobile=fs.readFileSync('js/mobile-home-v2.js','utf8');
-assert(mobile.includes("role==='KESEHATAN'&&items.some(x=>x.id==='menu-sop-uks')"));
-assert(mobile.includes('class="mh-uks-sop"'));
+assert(mobile.includes("KESEHATAN:['menu-pemeriksaan-kesehatan','menu-sop-uks'"));
+assert(!mobile.includes('class="mh-uks-sop"'));
 console.log('PASS real SOP entry scripts in both deployment roots, denied unrelated role, revised content, home shortcut and download mirrors');
