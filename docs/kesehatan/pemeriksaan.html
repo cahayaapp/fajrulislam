@@ -2217,7 +2217,13 @@
         });
       });
 
-      scanAcademicData(masterAkademik, ["master_akademik"]);
+      // Only class membership contains students; other academic branches contain teachers and subjects.
+      Object.entries(masterAkademik.kelas || {}).forEach(([kelas, list]) => {
+        normalizeStudentList(list).forEach(name => {
+          const student = ensureStudent(name);
+          if (student) student.kelas = kelas;
+        });
+      });
       scanAcademicData(dataSantri, ["data_santri"]);
 
       studentDirectory.forEach(student => {

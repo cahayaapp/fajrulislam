@@ -104,7 +104,7 @@
       add('menu-gallery-dokumentasi','Gallery Dokumentasi','media/operasional.html?view=gallery','Lainnya');
       add('menu-manajemen-konten','Manajemen Konten','media/operasional.html?view=content','Lainnya');guide();
     }else if(role==='KESEHATAN'){
-      [['menu-jurnal-kesehatan','Jurnal Kesehatan','jurnal'],['menu-pemeriksaan-kesehatan','Pemeriksaan Kesehatan','pemeriksaan'],['menu-perizinan-uks','Perizinan Medis UKS','perizinan-uks'],['menu-stok-obat','Stok Obat UKS','stokobat']].forEach(([id,label,path])=>add(id,label,`kesehatan/${path}.html`));guide();
+      [['menu-jurnal-kesehatan','Jurnal Kesehatan','jurnal'],['menu-pemeriksaan-kesehatan','Pemeriksaan Kesehatan','pemeriksaan'],['menu-perizinan-uks','Perizinan Medis UKS','perizinan-uks'],['menu-stok-obat','Stok Obat UKS','stokobat'],['menu-sop-uks','SOP Kesehatan / POSKESTREN','sop']].forEach(([id,label,path])=>add(id,label,`kesehatan/${path}.html`));guide();
     }else if(role==='SARPRAS'){
       [['menu-jurnal-sarpras','Jurnal Sarpras','jurnal'],['menu-checklist-sarpras','Checklist Harian','checklist'],['menu-tindak-sarpras','Tindak Lanjut','tindak-lanjut']].forEach(([id,label,path])=>add(id,label,`sarpras/${path}.html`));guide();
     }else if(role==='LAYANAN_KEBERSIHAN'){

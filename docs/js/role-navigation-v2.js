@@ -122,7 +122,7 @@
     if(parsed.path==='kalender.html'&&role==='KONSELOR')return parsed.params.get('mode')==='view'&&!a.studentIds.length?{ok:true,reason:'COUNSELOR_CALENDAR_READ_ONLY'}:deny('PERMISSION_DENIED');
     // Reviewed role-wide legacy tools have no unit adapter. Never grant a
     // narrowed assignment access to their unfiltered records.
-    const legacyTools={KESEHATAN:['kesehatan/jurnal.html','kesehatan/pemeriksaan.html','kesehatan/perizinan-uks.html','kesehatan/stokobat.html'],SARPRAS:['sarpras/jurnal.html','sarpras/checklist.html','sarpras/tindak-lanjut.html'],LAYANAN_KEBERSIHAN:['PKL/buku-tamu.html','PKL/penitipan-barang.html']};
+    const legacyTools={KESEHATAN:['kesehatan/jurnal.html','kesehatan/pemeriksaan.html','kesehatan/perizinan-uks.html','kesehatan/stokobat.html','kesehatan/sop.html'],SARPRAS:['sarpras/jurnal.html','sarpras/checklist.html','sarpras/tindak-lanjut.html'],LAYANAN_KEBERSIHAN:['PKL/buku-tamu.html','PKL/penitipan-barang.html']};
     if(legacyTools[role]?.includes(parsed.path))return (!a.unit||a.unit==='ALL')&&!a.usrahIds.length&&!a.studentIds.length&&!a.divisionIds.length&&!a.programDomain?{ok:true,reason:'ROLE_WIDE_LEGACY_TOOL'}:deny('ASSIGNMENT_ADAPTER_REQUIRED');
     if(e.policy==='unreviewed')return deny('ASSIGNMENT_ADAPTER_REQUIRED');
     if(['counselor-queue-pending','naqib-assessment-pending'].includes(e.policy)&&role!=='DIREKTUR')return deny('ASSIGNMENT_ADAPTER_REQUIRED');

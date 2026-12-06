@@ -324,6 +324,7 @@
     ],
     "policy": "scoped"
   },
+  "kesehatan/sop.html": {"menus": ["menu-sop-uks"], "policy": "scoped"},
   "kesehatan/stokobat.html": {
     "menus": [
       "menu-stok-obat"
