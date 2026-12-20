@@ -13,7 +13,7 @@
   <script src="../js/cahaya-config-runtime.js" defer></script>
 
   <meta charset="UTF-8" />
-  <title>CAHAYA APP - Input Nilai Ujian Bulanan</title>
+  <title>CAHAYA APP - Input Nilai Ujian</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="stylesheet" href="../css/cahaya-theme.css" />
 
@@ -1469,6 +1469,11 @@ body.c53-score-focus.c53-month-focus #scorePanel{display:block!important}
 @media(max-width:430px){.nilai-final-dialog{padding:17px;border-radius:22px}.nilai-final-context{grid-template-columns:1fr 1fr}.nilai-final-actions{grid-template-columns:1fr}.nilai-final-cancel{order:1}.nilai-final-confirm{order:2}}
 </style>
 
+<style id="exam-navigation-fix">
+/* The shared UI theme positions toasts onscreen; visibility stays page-controlled. */
+#toast:not(.show){visibility:hidden;opacity:0;pointer-events:none}
+#toast.show{visibility:visible;opacity:1;pointer-events:none}
+</style>
 </head>
 <body class="cahaya-guru-executive">
 
@@ -1503,11 +1508,7 @@ body.c53-score-focus.c53-month-focus #scorePanel{display:block!important}
 
   <section class="c53-scene-shell" id="examWizard">
     <section class="panel-card c53-scene c53-scene-card active" id="sceneAssessment" data-scene="assessment">
-      <div class="c53-scene-nav"><div class="c53-scene-copy"><small>Mulai dari sini</small><h2>Pilih Jenis Penilaian</h2><p>Bobot nilai sudah tetap. Pilih sesuai jenis pelajaran yang akan dinilai.</p></div></div>
-      <section id="multazamOctoberSessions" hidden aria-label="Nilai Hadits Ahkam Oktober">
-        <h3>Hadits Ahkam • Oktober 2026</h3>
-        <div class="c53-choice-grid"></div>
-      </section>
+      <div class="c53-scene-nav"><div class="c53-scene-copy"><small>Mulai dari sini</small><h2>Pilih Jenis Penilaian</h2><p>Untuk input semester: pilih jenis penilaian di bawah → mata pelajaran → Semester → kelas dan periode. Bobot nilai mengikuti jenis penilaian.</p></div></div>
       <section id="faiqDraftSessions" hidden aria-label="Draf Oktober Faiq">
         <h3>Draf Oktober Faiq</h3>
         <div class="c53-choice-grid">
@@ -2056,21 +2057,6 @@ body.c53-score-focus.c53-month-focus #scorePanel{display:block!important}
     const teachers=normalizeArray(masterDataAkademik.guru), teacherSelect=document.getElementById("guruPenguji");
     teacherSelect.innerHTML=""; teacherSelect.add(new Option(getActiveUserName(),getActiveUserName())); teacherSelect.value=getActiveUserName();
     teacherCodeAktif=detectTeacherCode(scheduleRows); buildTeacherSubjectMap();
-    const haditsShortcuts=document.getElementById('multazamOctoberSessions');
-    haditsShortcuts.hidden=!(isHistoricalHadits('Hadits Ahkam') && document.getElementById('tahunAkademik').value==='2026/2027');
-    if (!haditsShortcuts.hidden) {
-      const grid=haditsShortcuts.querySelector('.c53-choice-grid');
-      grid.replaceChildren();
-      for (const kelas of HISTORICAL_HADITS_CLASSES) {
-        const button=document.createElement('button');
-        button.type='button';
-        button.className='c53-subject-btn';
-        button.textContent=kelas;
-        button.setAttribute('aria-label',kelas);
-        button.onclick=()=>openOctoberKitabSession('Hadits Ahkam',kelas);
-        grid.append(button);
-      }
-    }
     const option=document.getElementById('faiqOctoberOption');
     option.hidden=!(canGradeForFaiq() && document.getElementById('tahunAkademik').value==='2026/2027');
     const shortcuts=document.getElementById('faiqDraftSessions');
