@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><!-- ROLE_V2_ENTRY_START -->
-<script src="../js/role-system-v2.js?v=271"></script>
+<script src="../js/role-system-v2.js?v=315"></script>
 <script src="../js/role-route-registry-v2.js?v=266"></script>
-<script src="../js/role-navigation-v2.js?v=271"></script>
+<script src="../js/role-navigation-v2.js?v=315"></script>
 <script src="../js/role-scope-v2.js?v=206"></script>
 <script src="../js/role-entry-v2.js?v=271"></script>
 <!-- ROLE_V2_ENTRY_END -->
@@ -1300,6 +1300,10 @@
     }
     let reportRoster=null;
     function validateReportRoster(names){
+      if(reportScope?.activeRole==='SUPERVISOR'){
+        reportScope.assertCurrent();
+        if(names.some(name=>!daftarSantriMaster.includes(name)))throw new Error('Santri di luar unit penugasan.');
+      }
       if(layananReporter){reportScope.assertCurrent();names.forEach(n=>{if(!daftarSantriMaster.includes(n))throw new Error('Santri di luar daftar layanan yang tersedia.');});}
       if(scopedReporter){reportScope.assertCurrent();if(!reportRoster)throw new Error('Roster belum tersedia');names.forEach(n=>reportRoster.requireStudent(n));}
     }
@@ -1315,6 +1319,7 @@
         if(scopedReporter)reportRoster=reportScope.roster(sumber);
         const namaSet = new Set();
         Object.entries(sumber || {}).forEach(([kelas,list]) => {
+          if(reportScope?.activeRole==='SUPERVISOR' && reportScope.unit!=='ALL' && !String(kelas).toUpperCase().split(/\s+/).includes(reportScope.unit))return;
           if(layananReporter&&['PUTRA','PUTRI'].includes(reportScope.activeAssignment?.unit)&&!String(kelas).toUpperCase().includes(reportScope.activeAssignment.unit))return;
           normalisasiDaftar(list).forEach(nama => namaSet.add(nama));
         });
@@ -1481,6 +1486,7 @@
         tanggal: new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),
         pelapor: layananReporter ? namaPenginput : pelapor,
         ...(layananReporter ? {sumberLaporan:pelapor,lokasi,unit:reportScope.activeAssignment?.unit||'',statusLaporan:'Dilaporkan',sourceType:'LAPORAN_LAYANAN_KEBERSIHAN',sourceBadge:'Layanan & Kebersihan'} : {}),
+        ...(reportScope?.activeRole==='SUPERVISOR' ? {unit:reportScope.unit} : {}),
         bidangPelanggaran: bidang,
         kategori: bidang,
         keterangan,

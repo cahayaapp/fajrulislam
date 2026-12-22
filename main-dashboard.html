@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><!-- ROLE_V2_ENTRY_START -->
-<script src="js/role-system-v2.js?v=313"></script>
+<script src="js/role-system-v2.js?v=315"></script>
 <script src="js/role-route-registry-v2.js?v=313"></script>
-<script src="js/role-navigation-v2.js?v=313"></script>
-<script src="js/role-menu-v2.js?v=313"></script>
+<script src="js/role-navigation-v2.js?v=315"></script>
+<script src="js/role-menu-v2.js?v=315"></script>
 <script src="js/role-scope-v2.js?v=221"></script>
 <script src="js/role-entry-v2.js?v=314"></script>
 <!-- ROLE_V2_ENTRY_END -->
@@ -2052,7 +2052,7 @@ body.director-home-shell .cahaya-page-loader{inset:0!important}
 <style>
 body.admin-brand-shell .sidebar{background:linear-gradient(160deg,#12385f,#0b2543)!important}body.admin-brand-shell .nav-item.active{background:linear-gradient(100deg,#2474b866,#e7a72f26)!important;border-color:#e7a72f66!important;box-shadow:inset 3px 0 #f4c75e!important}body.admin-brand-shell .main-content{background:#f4f8ff!important}
 </style>
-<script src="js/feature-management.js?v=312"></script>
+<script src="js/feature-management.js?v=315"></script>
 <style>.feature-sidebar-hidden{display:none!important}</style>
 </head>
 <body class="cahaya-shell-page">
@@ -2728,6 +2728,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
       const active = typeof ensureActiveRole === 'function' ? ensureActiveRole() : '';
       if (typeof featureMenuAllowed === 'function' && !featureMenuAllowed(menuId, [active])) return false;
       if (!canonicalRoleRuntime && active && menuId === 'menu-kalender-pendidikan') return true;
+      if (canonicalRoleRuntime && active === 'SUPERVISOR' && menuId === 'menu-laporan-murojaah') return window.CahayaRoleNavigationV2.decision(roleV2Session,menuId,'guru/lapor-pelanggaran.html').ok;
       if (canonicalRoleRuntime && menuId === 'menu-usrah-bersih') return window.CahayaRoleNavigationV2.decision(roleV2Session, menuId, 'pembinaan/usrah-bersih.html').ok;
       if (canonicalRoleRuntime) return roleSystemV2.can(active, document.getElementById(menuId)?.dataset.permission || menuId, roleV2Session.activeAssignment);
       // V99: Direktur tidak perlu menunggu otorisasi Firebase untuk shell/menu utama.
@@ -2952,6 +2953,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){
     window.getCahayaFeatureConfig=()=>featureManagementRulesCache||{};
     function applyFeatureSidebar(){
       const ids=window.CahayaFeatures.placement(featureManagementRulesCache,ensureActiveRole(),'sidebar');
+      if(ids && roleV2Session?.supervisorReporter && roleV2Session.activeRole==='SUPERVISOR' && !window.CahayaFeatures.rule(featureManagementRulesCache,'SUPERVISOR')?.menuRoutes?.some(item=>item.id==='menu-laporan-murojaah'))ids.push('menu-laporan-murojaah');
       document.querySelectorAll('#dynamicMenu .nav-item[id]').forEach(link=>link.classList.toggle('feature-sidebar-hidden',ids!==null&&!ids.includes(link.id)&&!window.CahayaFeatures.locked(ensureActiveRole(),link.id)));
       document.querySelectorAll('#dynamicMenu .menu-group').forEach(group=>{group.style.display=[...group.querySelectorAll('.nav-item')].some(link=>!link.classList.contains('feature-sidebar-hidden')&&link.style.display!=='none')?'block':'none'});
     }

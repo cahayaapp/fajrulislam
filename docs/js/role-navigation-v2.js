@@ -20,6 +20,12 @@
     const e=ROUTES?.[parsed.path];if(!e)return deny('UNREGISTERED_ROUTE');
     const role=session.activeRole,a=session.activeAssignment;
     if(!R.exactRole(role))return deny('INVALID_ACTIVE_ROLE');
+    if(parsed.path==='guru/lapor-pelanggaran.html' && role==='SUPERVISOR'){
+      return session.supervisorReporter && (!menuId || e.menus.includes(menuId)) &&
+        ['PUTRA','PUTRI','ALL'].includes(a.unit) && !R.validateAssignment(role,a).length &&
+        !a.studentIds.length && !a.usrahIds.length
+        ? {ok:true,reason:'SUPERVISOR_REPORT_ONLY'} : deny('PERMISSION_DENIED');
+    }
     if(e.policy==='usrah-judge')return role!=='WALI_SANTRI'&&session.usrahJudge&&(!menuId||e.menus.includes(menuId))?{ok:true,reason:'USRAH_JUDGE_SERVER_AUTHORIZATION_REQUIRED'}:deny('PERMISSION_DENIED');
     if(parsed.path==='kalender.html'&&parsed.params.get('mode')==='view'&&(!menuId||menuId==='menu-kalender-pendidikan'))return {ok:true,reason:'SHARED_CALENDAR_READ_ONLY'};
     if(e.policy==='shell')return {ok:true,reason:'SHELL_ONLY'};

@@ -217,6 +217,7 @@
       roleSystemVersion: 2, roles: Object.freeze(roles), defaultRole,
       assignments, scopes: assignments, assignmentErrors,
       usrahJudge: ['multazam','bennyarizona','donisetiawan','dandi','zaky'].includes(String(user.username || '').toLowerCase()) || ['multazam@cahayaapp.id','bennyarizona@cahayaapp.id','donisetiawan@cahayaapp.id','dandi@cahayaapp.id','zaky@cahayaapp.id'].includes(String(user.email || '').toLowerCase()),
+      supervisorReporter: canonical && String(user.username || '').trim().toLowerCase() === 'diniindriani',
       unresolved, psbOperator: user.psbStaff===true||['multazam','diniindriani','donisetiawan','bennyarizona'].includes(user.username)||['gGuAzKpiIcNfOlh1YmCivnuIKZl1','Dji4ovCfn4QnWRSFznoHiK1mspj2','WxzGvoC870fRPJ9YGFVFOInbE3i2','wl8IQ7DUSLcysBDaYLkyvNCsKIP2'].includes(user.uid), userKey: String(user.uid || user.username || "")
     });
   }
