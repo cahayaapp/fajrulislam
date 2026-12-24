@@ -14,16 +14,57 @@ function options(field,values,label){
   for(const value of [...new Set(values)].sort(compare))field.add(new Option(value,value));
   if(values.includes(previous))field.value=previous;
 }
+const inUnit=label=>scope.unit==='ALL'||label.toUpperCase().split(/\s+/).includes(scope.unit);
+const key=text=>text.trim().toLocaleLowerCase('id-ID').replace(/\s+/g,' ').replace(/[’‘]/g,"'");
+function completeRoster(saved,classes,schedule,assignments){
+  const pairs=new Map();
+  function add(label,mapel){
+    if(!label||!mapel||!inUnit(label))return;
+    const id=JSON.stringify([key(label),key(mapel)]);
+    if(!pairs.has(id))pairs.set(id,{label,mapel});
+  }
+  for(const row of saved)add(row.grade,row.subject);
+  for(const lesson of Object.values(schedule)){
+    if(!lesson||lesson.aktif===false||['ekskul','pkbm'].includes(String(lesson.jenis).toLowerCase()))continue;
+    if((lesson.tahunAjaran||lesson.tahun_akademik||year.value)!==year.value)continue;
+    const label=lesson.kelas?.trim(),mapel=lesson.mapel?.trim();
+    if(!label||!mapel)continue;
+    if(/tahfiz|tahsin|qur/i.test(mapel)){
+      if(/tahfiz|qur/i.test(mapel))add(label,'Tahfiz Al-Qur’an');
+      if(/tahsin|qur/i.test(mapel))for(const level of [1,2,3])add(label,'Tahsin Level '+level);
+    }else add(label,mapel);
+  }
+  const rows=[...saved];
+  const identity=r=>JSON.stringify([key(r.grade),key(r.subject),key(r.name),r.term]);
+  const seen=new Set(saved.map(identity));
+  for(const semester of ['Ganjil','Genap']){
+    const periodDate=CahayaStudentProgramApplicability.periodDate({tahun:year.value,semester});
+    for(const {label,mapel} of pairs.values()){
+      const students=CahayaQuranMenuRoster.resolveAssessmentStudents({
+        classes,selectedClasses:[label],assessmentKey:mapel,periodDate,assignments
+      });
+      for(const student of students){
+        const row=normalize({nama_santri:student.name,kelas:label,mata_pelajaran:mapel,semester});
+        const id=identity(row);
+        if(seen.has(id))continue;
+        seen.add(id);
+        rows.push(row);
+      }
+    }
+  }
+  return rows;
+}
 function normalize(record){
   const raw=record.nilai_total??record.nilai;
   const score=raw==null||String(raw).trim()===''?NaN:Number(raw);
-  const partial=record.status_input==='parsial'||record.komponen_belum_terisi?.length>0||!Number.isFinite(score);
+  const missing=!Number.isFinite(score);
+  const partial=record.status_input==='parsial'||record.komponen_belum_terisi?.length>0||missing;
   const low=!partial&&score<75;
   return {grade:record.kelas||record.kelas_kelompok,subject:record.mata_pelajaran,
     term:record.semester||(record.periode_ujian==='Semester 1'?'Ganjil':record.periode_ujian==='Semester 2'?'Genap':''),
-    name:record.nama_santri,score:partial?'—':score.toLocaleString('id-ID'),low,
-    result:partial?'Belum lengkap':low?'Wajib remedial':'Tuntas',
-    status:record.status_nilai==='FINAL'||record.locked===true?'Final':'Draf',
+    name:record.nama_santri,score:missing?'Belum ada nilai':score.toLocaleString('id-ID'),low,missing,partial,
+    result:missing?'—':partial?'Belum lengkap':low?'Wajib remedial':'Tuntas',
+    status:missing?'Belum diisi':record.status_nilai==='FINAL'||record.locked===true?'Final':'Draf',
     note:String(record.keterangan||'').trim()||'—'};
 }
 function cells(row,index){return [String(index+1),row.name,row.score,row.result,row.status,row.note]}
@@ -48,7 +89,7 @@ function render(){
   }
   $('results').replaceChildren();
   download.disabled=!groups.length;
-  message.textContent=rows.length?rows.length+' nilai · '+rows.filter(r=>r.low).length+' wajib remedial · '+rows.filter(r=>r.status==='Draf').length+' draf. PDF mengikuti pilihan kelas dan mapel.':'Belum ada nilai UAS tersimpan untuk periode ini.';
+  message.textContent=rows.length?rows.length+' baris · '+rows.filter(r=>r.missing).length+' belum ada nilai · '+rows.filter(r=>r.partial&&!r.missing).length+' belum lengkap · '+rows.filter(r=>r.low).length+' wajib remedial · '+rows.filter(r=>r.status==='Draf').length+' draf. PDF mengikuti pilihan kelas dan mapel.':'Belum ada nilai UAS tersimpan untuk periode ini.';
   for(const group of groups){
     const article=element('article'),bar=element('div'),wrap=element('div'),table=element('table');
     bar.className='bar';wrap.className='scroll';
@@ -61,6 +102,7 @@ function render(){
     group.rows.forEach((row,i)=>{
       const tr=body.insertRow();
       if(row.low)tr.className='low';
+      else if(row.partial)tr.className='incomplete';
       cells(row,i).forEach(text=>tr.insertCell().textContent=text);
     });
     wrap.append(table);article.append(bar,wrap);$('results').append(article);
@@ -73,11 +115,17 @@ async function load(){
   term.disabled=grade.disabled=subject.disabled=true;
   try{
     scope.assertCurrent();
-    const snap=await get(query(ref(db,'cahaya_app/nilai_ujian'),orderByChild('tahun_akademik'),equalTo(year.value)));
+    // The live roster belongs to the current school year only.
+    const live=year.value===start+'/'+(start+1);
+    const [snap,roster,timetable,placements]=await Promise.all([
+      get(query(ref(db,'cahaya_app/nilai_ujian'),orderByChild('tahun_akademik'),equalTo(year.value))),
+      ...(live?['master_akademik/kelas','jadwal_pelajaran','program_quran_santri'].map(path=>get(ref(db,'cahaya_app/'+path))):[])
+    ]);
     if(current!==revision)return;
     scope.assertCurrent();
-    data=Object.values(snap.val()||{}).filter(r=>r?.jenis_ujian==='Semester'&&r.tahun_akademik===year.value)
-      .map(normalize).filter(r=>r.grade&&r.subject&&r.name&&(scope.unit==='ALL'||r.grade.toUpperCase().split(/\s+/).includes(scope.unit)));
+    const saved=Object.values(snap.val()||{}).filter(r=>r?.jenis_ujian==='Semester'&&r.tahun_akademik===year.value)
+      .map(normalize).filter(r=>r.grade&&r.subject&&r.name&&inUnit(r.grade));
+    data=live?completeRoster(saved,roster.val()||window.CAHAYA_MASTER_DATA.santriByClass,timetable.val()||{},placements.val()||{}):saved;
     render();
     term.disabled=grade.disabled=subject.disabled=false;
   }catch(error){
@@ -104,7 +152,7 @@ download.onclick=async()=>{
     if(current!==revision||selected!==groups)return;
     const content=selected.map((group,i)=>({
       pageBreak:i?'before':undefined,
-      table:{headerRows:2,widths:[22,115,38,78,38,'*'],body:[
+      table:{headerRows:2,widths:[20,105,68,77,55,'*'],body:[
         [{text:group.grade+' · '+group.subject,colSpan:6,bold:true,fontSize:14,color:'#123d73',margin:[0,6,0,10]},'','','','',''],
         columns.map(text=>({text,bold:true,color:'white',fillColor:'#15457e',margin:[1,5]})),
         ...group.rows.map((row,index)=>cells(row,index).map((text,col)=>({
@@ -117,7 +165,7 @@ download.onclick=async()=>{
       pageSize:'A4',pageMargins:[32,74,32,48],defaultStyle:{fontSize:9},
       header:{margin:[32,24],stack:[{text:'CAHAYA APP  /  EVALUASI AKADEMIK',fontSize:8,color:'#547397'},
         {text:title,bold:true,fontSize:17,color:'#123d73',margin:[0,4]}]},
-      footer:(n,total)=>({margin:[32,14],fontSize:9,color:'#526b87',columns:['Nilai di bawah 75 wajib remedial. Draf masih dapat berubah.',{text:n+' / '+total,alignment:'right',width:60}]}),
+      footer:(n,total)=>({margin:[32,14],fontSize:9,color:'#526b87',columns:['Nilai lengkap di bawah 75 wajib remedial. Draf masih dapat berubah.',{text:n+' / '+total,alignment:'right',width:60}]}),
       content
     });
     const blob=await new Promise(resolve=>doc.getBlob(resolve));

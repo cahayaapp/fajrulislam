@@ -7,6 +7,9 @@ for(const user of [fixture('SUPERVISOR','PUTRI','DAPUR'),fixture('GURU_PONDOK','
 }
 const sdk=`export const initializeApp=()=>({}),getDatabase=()=>({}),ref=(db,path)=>path,query=(...args)=>args,orderByChild=v=>v,equalTo=v=>v;
 export async function get(args){
+  if(args==='cahaya_app/master_akademik/kelas')return {val:()=>({'Kelas 4 Putri':['Aulia','Bunga','Citra','Dewi'],'Kelas 4 Putra':['Dani']})};
+  if(args==='cahaya_app/jadwal_pelajaran')return {val:()=>['Aqidah','Fiqih','Fiqih','Al-Qur’an'].map(mapel=>({kelas:'Kelas 4 Putri',mapel}))};
+  if(args==='cahaya_app/program_quran_santri')return {val:()=>({a:{namaSantri:'Aulia',kelasAkademik:'Kelas 4 Putri',programQuran:'Tahsin',tahsinLevel:'LEVEL_1',effectiveFrom:'2026-09-01'}})};
   window.args=args;
   const row={tahun_akademik:'2026/2027',jenis_ujian:'Semester',semester:'Ganjil',kelas:'Kelas 4 Putri',mata_pelajaran:'Aqidah',nama_santri:'Aulia',nilai_total:74.99,status_nilai:'FINAL',keterangan:'Ulangi materi bab dua.'};
   return {val:()=>[row,{...row,nama_santri:'Bunga',nilai_total:75,keterangan:''},
@@ -37,17 +40,26 @@ export async function get(args){
    assert.deepEqual(await page.evaluate(()=>window.args),['cahaya_app/nilai_ujian','tahun_akademik','2026/2027']);
    assert.equal(await page.locator('tr.low').count(),role==='SUPERVISOR'?1:2);
    await page.selectOption('#grade','Kelas 4 Putri');
-   await page.selectOption('#subject','Aqidah');
+   await page.selectOption('#subject','Fiqih');
+   assert.equal(await page.locator('tbody tr').count(),4);
+   assert.equal(await page.getByRole('cell',{name:'Belum ada nilai'}).count(),4);
+   await page.selectOption('#subject','Tahsin Level 1');
+   assert.equal(await page.locator('tbody tr').count(),1);
+   await page.selectOption('#subject','Tahfiz Al-Qur’an');
    assert.equal(await page.locator('tbody tr').count(),3);
+   await page.selectOption('#subject','Aqidah');
+   assert.equal(await page.locator('tbody tr').count(),4);
+   assert.equal(await page.locator('tbody tr').nth(2).locator('td').nth(2).innerText(),'0');
+   assert.equal(await page.locator('tbody tr').nth(3).locator('td').nth(2).innerText(),'Belum ada nilai');
    assert.match(await page.locator('tr.low').innerText(),/Ulangi materi/);
    assert.match(await page.locator('tbody tr').nth(1).innerText(),/Tuntas/);
    assert.match(await page.locator('tbody tr').nth(2).innerText(),/Belum lengkap/);
-   if(role==='DIREKTUR')await page.selectOption('#subject','Bahasa Arab');
+   if(role==='DIREKTUR')await page.selectOption('#subject','Fiqih');
    const waiting=page.waitForEvent('download');
    await page.click('#download');
    await (await waiting).saveAs('/tmp/uas-'+role+'.pdf');
    await page.selectOption('#term','Genap');
-   assert.equal(await page.locator('tbody tr').count(),1);
+   assert.equal(await page.locator('tbody tr').count(),4);
    await page.close();
    console.log('PASS',role);
   }
