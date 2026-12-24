@@ -81,6 +81,10 @@
     }
     if(e.policy==='tahsin-placement-v2')return R.canManageTahsinLevels(role,a)?{ok:true,reason:'TAHSIN_EDUCATION_SCOPE'}:deny('PERMISSION_DENIED');
     if(e.policy==='supervisor-education-v2')return role==='SUPERVISOR'&&R.canManageTahsinLevels(role,a)?{ok:true,reason:'SUPERVISOR_EDUCATION_SCOPE'}:deny('PERMISSION_DENIED');
+    if(e.policy==='uas-results'){
+      const allowed=role==='DIREKTUR' && a.unit==='ALL' || role==='SUPERVISOR' && R.canManageTahsinLevels(role,a);
+      return allowed && !a.studentIds.length && !a.usrahIds.length ? {ok:true,reason:'UAS_RESULTS_READ_ONLY'} : deny('PERMISSION_DENIED');
+    }
     if(e.policy==='education-report-v2')return ((role==='SUPERVISOR'||role==='MANAJER')&&R.canManageTahsinLevels(role,a))?{ok:true,reason:'EDUCATION_REPORT_SCOPE'}:deny('PERMISSION_DENIED');
     if(e.policy==='teacher-leave-v1'){
       if(role==='GURU_PONDOK'&&(!menuId||menuId==='menu-izin-guru'))return {ok:true,reason:'OWN_TEACHER_LEAVE'};

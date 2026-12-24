@@ -131,6 +131,7 @@
     ],
     "policy": "scoped"
   },
+  "supervisor/hasil-uas.html": {"menus":["menu-hasil-uas"],"policy":"uas-results"},
   "supervisor/laporan-akademik.html": {
     "menus": [
       "menu-kontrol-publikasi-rapor",

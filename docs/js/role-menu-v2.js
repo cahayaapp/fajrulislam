@@ -122,6 +122,7 @@
       if(!['GURU_PONDOK','NAQIB','NAQIBAH','MANAJER','SUPERVISOR','DIREKTUR'].includes(role))
         out.push({...entry('menu-jadwal-role','Jadwal & Ritme Kerja','utilitas-role-v2.html?view=schedule','Lainnya'),utility:true});
     }else if(role!=='KONSELOR'&&R.can(role,'menu-profil',a))add('menu-profil','Profil Saya','profil.html?v=2','Lainnya');
+    if(role==='DIREKTUR'||role==='SUPERVISOR' && a.supervisedRoles?.includes('GURU_PONDOK'))add('menu-hasil-uas','Hasil UAS','supervisor/hasil-uas.html','Evaluasi');
     if(role==='SUPERVISOR' && s.supervisorReporter)add('menu-laporan-murojaah','Lapor Kasus / Pelanggaran','guru/lapor-pelanggaran.html?v=315');
     if(role!=='WALI_SANTRI'&&s.psbOperator)add('menu-psb','PSB · Penerimaan Santri Baru','psb/pengurus.html','PSB');
     if(role!=='WALI_SANTRI'&&s.usrahJudge)add('menu-usrah-bersih','Lomba Usrah Teladan · Kebersihan','pembinaan/usrah-bersih.html','Utama');
