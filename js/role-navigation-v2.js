@@ -42,6 +42,10 @@
     if(e.policy==='counselor-v2')return role==='KONSELOR'&&['PEMULA','MADYA'].includes(a.level)&&['PUTRA','PUTRI'].includes(a.unit)?{ok:true,reason:'COUNSELOR_V2_ASSIGNMENT'}:deny('PERMISSION_DENIED');
     if(e.policy==='legacy-mentor-disabled')return deny('LEGACY_MENTOR_WORKFLOW_DISABLED');
     if(e.policy==='legacy-permit-decision-disabled')return deny('SUPERVISOR_LAYANAN_DECISION_ONLY');
+    if(e.policy==='character-semester'){
+      const eligible=role==='MENTOR_USRAH' && a.usrahIds.length || role==='DIREKTUR' && a.unit==='ALL' && !a.usrahIds.length;
+      return eligible && !a.studentIds.length ? {ok:true,reason:'CHARACTER_SEMESTER'} : deny('PERMISSION_DENIED');
+    }
     if(e.policy==='mentor-usrah-v2')return role==='MENTOR_USRAH'&&a.usrahIds.length?{ok:true,reason:'ASSIGNED_USRAH_MENTORING'}:deny('PERMISSION_DENIED');
     if(e.policy==='holiday-journal-monitor-v1'){
       if(role==='MENTOR_USRAH'&&a.usrahIds.length)return {ok:true,reason:'ASSIGNED_USRAH_HOLIDAY_JOURNAL'};

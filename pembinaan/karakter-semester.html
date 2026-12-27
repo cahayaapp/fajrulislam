@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id"><head><!-- ROLE_V2_ENTRY_START -->
+<script src="../js/role-system-v2.js?v=317"></script>
+<script src="../js/role-route-registry-v2.js?v=317"></script>
+<script src="../js/role-navigation-v2.js?v=317"></script>
+<script src="../js/role-scope-v2.js?v=235"></script>
+<script src="../js/role-entry-v2.js?v=314"></script>
+<!-- ROLE_V2_ENTRY_END -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asesmen Karakter CAHAYA Santri</title>
+<script src="../config/tenant-config.js"></script>
+<script src="../js/cahaya-assessment-registry.js?v=224"></script>
+<link rel="stylesheet" href="../css/mentor-usrah-v2.css?v=307">
+<style>
+[hidden]{display:none!important}
+.mu-shell .mu-field,.mu-shell .mu-field :is(textarea,select),.mu-shell .mu-indicator p,.mu-shell .mu-option span,.mu-shell .mu-note{font-size:14px;line-height:1.55}
+.mu-shell .mu-option input:focus-visible+span{outline:3px solid #176cc6}
+.mu-shell textarea{font-weight:500}.mu-shell .mu-dimension summary b{font-size:16px}
+.mu-dimension-note,.mu-panel,.mu-note,.mu-primary{margin-top:14px}
+.mu-shell .mu-primary{width:100%;font-size:15px;min-height:48px}
+.mu-top button,summary{cursor:pointer}.mu-shell progress{width:100%;accent-color:#078768}
+.mu-shell .mu-field small{font-size:12px}.mu-shell .mu-grid{gap:16px}
+#feedback,#notice{color:#135f91;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#feedback.error,#notice.error{color:#ae2634}
+#preview p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#preview h3{font-size:15px;color:#165caa}
+@media(max-width:560px){.mu-shell .mu-grid{grid-template-columns:1fr}.mu-shell .mu-hero h1{font-size:24px}}
+.phase-row{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;align-items:stretch;border-bottom:1px solid #dce9f6;font-size:13px;line-height:1.5}
+.phase-row>span{padding:10px 6px}.phase-row label,.phase-row b{display:grid;place-items:center;min-height:44px;text-align:center}
+.phase-row label{cursor:pointer}.phase-row label:has(:checked){background:#e4f0ff}.phase-row label:last-child:has(:checked){background:#def8ef}
+.phase-row input{width:19px;height:19px;accent-color:#1569c6;cursor:pointer}.phase-row label:last-child input{accent-color:#047858}
+.phase-head{background:#edf6ff;border-radius:12px 12px 0 0;font-weight:700}
+#baseline,.regenerate{border:1px solid #bdd6f5;background:#f3f8ff;color:#134989;padding:10px 14px;border-radius:12px;cursor:pointer;font-size:13px;font-weight:700}
+.regenerate{justify-self:start;margin-top:6px}#baselineStatus{font-size:14px;color:#145875}
+.mu-shell textarea{min-height:130px}
+</style></head>
+<body class="mu-page"><main class="mu-shell">
+<div class="mu-top"><button id="back">‹ Beranda</button><span id="role"></span></div>
+<section class="mu-hero compact"><span class="mu-eyebrow">PENDAMPINGAN SEMESTER</span>
+<h1>Asesmen Karakter CAHAYA Santri</h1>
+<p>Gunakan catatan mentoring selama enam bulan. Bandingkan kebiasaan di awal dan akhir semester, lalu pilih perilaku yang paling sering terlihat saat ini.</p></section>
+<section class="mu-panel"><div class="mu-grid" id="selection">
+<label class="mu-field">Tahun ajaran<select id="year"></select></label>
+<label class="mu-field">Semester<select id="term"><option>Ganjil</option><option>Genap</option></select></label>
+<label class="mu-field">Usrah<select id="group"></select></label>
+<label class="mu-field">Santri<select id="student"></select></label>
+</div><p id="notice" role="status">Memuat daftar santri…</p></section>
+<form id="assessment" hidden novalidate>
+<div class="mu-section-title"><span id="period"></span><h2 id="heading"></h2></div>
+<div class="mu-note">Pilih satu deskripsi di kolom Awal dan satu di kolom Akhir. Bila kondisinya sama, pilih baris yang sama. Narasi dibuat otomatis setelah kedua kolom lengkap dan dapat disunting.</div>
+<p id="count"></p><progress id="progress" aria-labelledby="count"></progress>
+<button type="button" id="baseline">Simpan penilaian awal semester</button>
+<p id="baselineStatus" role="status"></p>
+<div id="dimensions" class="mu-dimensions"></div>
+<div class="mu-section-title"><span>TINDAK LANJUT</span><h2>Rangkuman untuk rapor</h2></div>
+<div class="mu-panel mu-grid">
+<label class="mu-field full">Perkembangan selama enam bulan<textarea id="summary" required maxlength="1200" placeholder="Apa kemajuan paling berarti sejak awal semester? Apa yang masih perlu didampingi?"></textarea></label>
+<label class="mu-field">Fokus semester berikutnya<textarea id="focus" required maxlength="700" placeholder="Tuliskan satu kebiasaan yang akan dilatih dan cara memantaunya."></textarea></label>
+<label class="mu-field">Catatan untuk wali santri<textarea id="family" required maxlength="700" placeholder="Apresiasi dan saran pendampingan yang dapat dilakukan di rumah."></textarea></label>
+</div>
+<details class="mu-panel"><summary>Pratinjau narasi rapor</summary><div id="preview"></div></details>
+<p id="feedback" role="status"></p>
+<button class="mu-primary" id="save">Simpan asesmen semester</button>
+</form></main>
+<script type="module" src="../js/karakter-semester.js?v=3"></script></body></html>
