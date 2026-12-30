@@ -79,6 +79,11 @@ async function readFindings(from,to,compatibilityFallback=true){
 }
 async function cachedRoot(path){const key=`${cacheKey}:root:${path}`,cached=sharedCache?.get(key,300000);if(cached)return cached;const value=await readOne(path);sharedCache?.set(key,value);return value}
 async function loadSchedule(){
+  if(view==='scores'){
+    state.schedule=window.CahayaAcademicInputProgress.activeSchedule(await readOne(PATH.schedule),{unit});
+    if(!state.schedule.length)throw Error('Jadwal aktif belum tersedia. Silakan muat ulang.');
+    return state.schedule;
+  }
   if(state.schedule.length)return state.schedule;
   const cacheId=`${cacheKey}:schedule:v2`,cached=sharedCache?.get(cacheId,60000);
   if(cached){state.schedule=cached;return state.schedule}
@@ -157,9 +162,10 @@ async function readScoreSource(path) {
 async function loadScores(){
   const version=++scoreLoadVersion;
   setState('Memuat progres nilai dan permintaan perbaikan dalam scope…');await loadSchedule();const type=$('scoreType').value,year=$('scoreYear').value,period=$('scorePeriod').value,sourcePath=type==='bulanan'?PATH.scores:PATH.periodicScores;let scores=[];
-  scores=education(await readScoreSource(sourcePath));
+  const [scoreData,classes]=await Promise.all([readScoreSource(sourcePath),readOne('cahaya_app/master_akademik/kelas')]);
+  scores=education(scoreData);
   if(version!==scoreLoadVersion)return;
-  const teachers=window.CahayaAcademicInputProgress.summarize({schedule:state.schedule,scores,master:window.CAHAYA_MASTER_DATA||{},type,year,period,unit}),expected=teachers.reduce((n,x)=>n+x.expected,0),entered=teachers.reduce((n,x)=>n+x.entered,0),final=teachers.reduce((n,x)=>n+x.final,0),done=teachers.filter(x=>x.expected&&x.final===x.expected).length;
+  const teachers=window.CahayaAcademicInputProgress.summarize({schedule:state.schedule,scores,master:window.CahayaAcademicInputProgress.currentMaster(state.schedule,year,classes,window.CAHAYA_MASTER_DATA||{}),type,year,period,unit}),expected=teachers.reduce((n,x)=>n+x.expected,0),entered=teachers.reduce((n,x)=>n+x.entered,0),final=teachers.reduce((n,x)=>n+x.final,0),done=teachers.filter(x=>x.expected&&x.final===x.expected).length;
   stat([[teachers.length,'Guru terjadwal'],[expected?Math.round(entered/expected*100)+'%':'0%','Input terisi'],[expected?Math.round(final/expected*100)+'%':'0%','Sudah Final'],[done,'Guru selesai']]);
   $('content').innerHTML=teachers.length?teachers.map(teacher=>{const complete=teacher.expected&&teacher.final===teacher.expected,label=complete?'Selesai':teacher.entered?'Berjalan':'Belum Input',tone=complete?'ok':teacher.entered?'att':'bad',details=teacher.assignments.map(item=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e5edf7"><span><b>${esc(item.subject)}</b><br>${esc(item.classes.join(' + '))}</span><span style="text-align:right"><b>${item.progress}% terisi</b><br>${item.final} Final • ${item.partial} Parsial</span></div>`).join(''),summary=!teacher.entered?`${PLabel(type)} ${period} belum diinput.`:`Input ${PLabel(type)} ${period} belum seluruhnya Final.`,action=complete?'':`<button class="me-btn warn" data-new-finding="${esc(teacher.teacherCode||teacher.id)}" data-source="NILAI_UJIAN" data-source-path="${sourcePath}" data-personnel="${esc(teacher.teacher)}" data-subject="${esc(`${PLabel(type)} • ${period}`)}" data-summary="${esc(summary)}">Buat Temuan</button>`;return rowCard(teacher.teacher,`${teacher.entered}/${teacher.expected} nilai terisi • ${teacher.finalProgress}% Final<br>${details}`,status(label,tone),action)}).join(''):'<div class="me-empty">Jadwal Kepondokan aktif belum tersedia.</div>';
   const requests=await readReportCorrectionRequests();

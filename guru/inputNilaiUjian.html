@@ -1964,10 +1964,8 @@ body.c53-score-focus.c53-month-focus #scorePanel{display:block!important}
     Object.entries(TEACHER_CODE_ALIASES).forEach(([code,aliases])=>{if(known.size&&!known.has(code))return;aliases.forEach(alias=>candidates.forEach(c=>{const a=normalizeTeacherIdentity(alias);let score=c===a?100:(c.includes(a)||a.includes(c)?80:0);if(score>best.score)best={code,score}}))}); return best.code;
   }
   async function loadLocalSchedule() {
-    const key='guru:schedule:2026-2027:v291',cached=cacheGet(key,60000);
-    if(cached)return normalizeScheduleRows(cached);
-    try{const snap=await get(ref(db,'cahaya_app/jadwal_pelajaran'));const value=snap.val()||{};cacheSet(key,value,true);return normalizeScheduleRows(value)}catch(error){console.warn('Jadwal online belum tersedia; memakai cadangan lokal.',error)}
-    try{const response=await fetch('../data/jadwal-pelajaran-awal-2026-2027.json?v=291',{cache:'no-cache'});if(response.ok)return normalizeScheduleRows(await response.json())}catch(_){}
+    try{const snap=await get(ref(db,'cahaya_app/jadwal_pelajaran'));const value=snap.val()||{};return normalizeScheduleRows(value)}catch(error){console.warn('Jadwal online belum tersedia; memakai cadangan lokal.',error)}
+    try{const response=await fetch('../data/jadwal-pelajaran-awal-2026-2027.json?v=318',{cache:'no-cache'});if(response.ok)return normalizeScheduleRows(await response.json())}catch(_){}
     return [];
   }
 
@@ -2270,7 +2268,7 @@ body.c53-score-focus.c53-month-focus #scorePanel{display:block!important}
     if(searchInput) searchInput.addEventListener("input", window.filterSantri);
     document.getElementById('tanggalUjian')?.addEventListener('change',window.examClassChanged);
 
-    // Master kelas/santri berasal dari file lokal aplikasi, bukan full-read Firebase.
+    // Daftar lokal hanya cadangan. Gunakan daftar kelas yang sama dengan absensi.
     masterDataAkademik=localMasterAkademik();
     // Loading overlay dilepas lebih dulu supaya halaman terasa langsung terbuka.
     hideLoading();

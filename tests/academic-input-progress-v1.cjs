@@ -39,4 +39,26 @@ test('October preview and progress use the previous teacher without borrowing a 
   const mixed=[{kelas:'Kelas 4 Putra',classNames:['Kelas 5 Putra'],mapel:'Al-Qur’an',guruKode:'MULTAZAM'}];
   assert.deepEqual(G.scheduleForReport(mixed,october).map(r=>[r.kelas,r.guruKode]),[['Kelas 4 Putra','FAIQ'],['Kelas 5 Putra','MULTAZAM']]);
 });
+
+test('Semester progress follows active class membership even with old draft and final records',()=>{
+  const kelas='Kelas 4 Putra',year='2026/2027';
+  const schedule=[{...current[0],kelas}];
+  const active=Array.from({length:17},(_,i)=>'Santri '+i);
+  const master=G.currentMaster(schedule,year,{[kelas]:Object.fromEntries(active.entries())},{});
+  const scores=[...active,'Pindah'].map((name,i)=>score(String(i),name,'Bahasa Arab','FINAL',{kelas_kelompok:kelas,jenis_ujian:'Semester',periode_ujian:'Ganjil'}));
+  function result(){return G.summarize({schedule,master,scores,type:'semester',year,period:'Semester 1'})[0]}
+  assert.equal(result().expected,17);
+  assert.equal(result().final,17);
+  assert.equal(result().finalProgress,100);
+  scores.shift();
+  assert.equal(result().final,16);
+  assert.equal(result().assignments[0].missing,1);
+  assert.throws(()=>G.currentMaster(schedule,year,{},{}));
+  assert.equal(G.currentMaster(schedule,'2025/2026',{},null),null);
+});
+test('Shirah class 1 Putra keeps its session ID with the new teacher',()=>{
+  const lesson=require('../data/jadwal-pelajaran-awal-2026-2027.json').find(r=>r.id==='putra-1-3-shirah-naqieb-0920-1');
+  assert.equal(lesson.guruKode,'ZAKY');
+  assert.equal(lesson.guruNama,'Zaky');
+});
 console.log(`${checks} academic input progress tests passed.`);

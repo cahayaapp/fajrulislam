@@ -10,6 +10,7 @@ const dataSource = html.slice(html.indexOf('function flattenTahfiz(value)'), htm
 assert.ok(arraySource.startsWith('function array(v)') && dataSource.startsWith('function flattenTahfiz'));
 
 function harness(values) {
+  values={'cahaya_app/master_akademik/kelas':{'Kelas 4 Putra':['A']},...values};
   const calls = [],type={value:'bulanan'};
   const context = vm.createContext({
     R:require('../js/wali-academic-report-v2.js'),
@@ -28,7 +29,7 @@ function harness(values) {
     loadSchedule: async () => {}, populateFilters: () => {},
     $: id => id==='dataMode'?{value:values.mode||'lengkap'}:id==='type'?type:id==='year'?{value:'2026/2027'}:id==='period'?{value:'Triwulan 2'}:({ innerHTML: '' }), esc: value => String(value), console
   });
-  vm.runInContext(`let rows=[],tahfizRows=[],tahfizHistoryPromise=null,markers={},quranAssignments={};
+  vm.runInContext(`let liveClasses={},rows=[],tahfizRows=[],tahfizHistoryPromise=null,markers={},quranAssignments={};
     ${arraySource}${dataSource}
     globalThis.inspect=()=>({ rows, tahfizRows, markers, quranAssignments });`, context);
   return { calls, context, type, load: () => vm.runInContext('load()', context),
@@ -46,7 +47,8 @@ test('daftar rapor memuat nilai Bulanan, Periodik, publikasi, dan program tanpa 
   };
   const h = harness(fixture);
   await h.load();
-  assert.equal(h.calls.length, 3);
+  assert.equal(h.calls.length, 4);
+  assert(h.calls.includes('cahaya_app/master_akademik/kelas'));
   assert(!h.calls.includes('cahaya_app/nilai_ujian'));
   assert.equal(h.calls.includes('cahaya_app/setoran_tahfiz'), false);
   assert.equal(h.inspect().rows.length, 1);
@@ -58,7 +60,7 @@ test('daftar rapor memuat nilai Bulanan, Periodik, publikasi, dan program tanpa 
   assert.equal(h.inspect().rows.length,2);
   h.type.value='semester';await h.load();
   h.type.value='bulanan';await h.load();
-  assert.equal(h.calls.length,4,'periode lain memakai sumber yang sudah dimuat');
+  assert.equal(h.calls.length,5,'periode lain memakai sumber yang sudah dimuat');
   const history=await h.loadHistory();
   assert.equal(h.calls.filter(path=>path==='cahaya_app/setoran_tahfiz').length,2);
   assert.equal(history.length,2,'selected quarter and legacy child-dated records');

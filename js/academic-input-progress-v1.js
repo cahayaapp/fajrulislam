@@ -37,7 +37,14 @@
   const classOf=record=>String(record?.kelas_kelompok||record?.kelas||record?.namaKelas||'').trim();
   const isFinal=record=>norm(record?.status_nilai||record?.statusNilai||record?.status)==='final'&&record?.locked!==false;
   function recordsForPeriod(source,{type='bulanan',year='',period=''}={}){return values(source).filter(row=>typeOf(row)===type&&(!year||norm(yearOf(row))===norm(year))&&(!period||norm(periodOf(row,type))===norm(period)))}
-  function masterRoster(master,classList){const source=master?.santriByClass||master||{};return classList.flatMap(className=>values(source[className]||[]).map(item=>({name:typeof item==='string'?item:String(item?.namaSantri||item?.nama||item?.name||''),studentKey:String(item?.studentKey||item?.santriId||item?.id||''),kelas:className}))).filter(x=>x.name)}
+  function currentMaster(schedule,year,classes,fallback){
+    const current=activeSchedule(schedule).find(r=>r.tahunAjaran||r.tahun_akademik||r.tahunAkademik);
+    const scheduledYear=current?.tahunAjaran||current?.tahun_akademik||current?.tahunAkademik;
+    if(year&&scheduledYear&&year!==scheduledYear)return fallback;
+    if(!classes||!Object.keys(classes).length)throw Error('Daftar santri aktif belum tersedia. Silakan muat ulang.');
+    return {santriByClass:classes,liveRoster:true};
+  }
+  function masterRoster(master,classList){const source=master?.santriByClass||master||{};return classList.flatMap(className=>Object.values(source[className]||{}).filter(Boolean).map(item=>({name:typeof item==='string'?item:String(item?.namaSantri||item?.nama_santri||item?.nama||item?.name||''),studentKey:String(item?.studentKey||item?.santriId||item?.id||''),kelas:className}))).filter(x=>x.name)}
   // November reassignments. Keep October's teacher when an October score is missing.
   const octoberTransfers = [
     {subject:'Hadits Ahkam', classes:['Kelas 4 Putra','Kelas 5 Putra','Kelas 4 Putri'], current:'ZAWAWI', prior:'MULTAZAM', name:'Multazam'},
@@ -72,13 +79,16 @@
   function summarize({schedule=[],scores=[],master={},type='bulanan',year='',period='',unit='ALL',classFilter=''}={}){
     const scoped=scheduleForReport(activeSchedule(schedule,{unit}),{type,year,period}),periodScores=recordsForPeriod(scores,{type,year,period}),list=assignments(scoped,{classFilter}).map(assignment=>{
       const roster=masterRoster(master,assignment.classes),expected=roster.length;
-      const matched=periodScores.filter(record=>scoreMatches(record,assignment)),latest=new Map();
-      matched.forEach((record,index)=>{const id=key(record.studentKey||record.santriId||record.studentId||studentName(record)||index),previous=latest.get(id),stamp=Date.parse(record.updated_at||record.updatedAt||record.final_at||record.finalAt||0)||0,prior=previous?(Date.parse(previous.updated_at||previous.updatedAt||previous.final_at||previous.finalAt||0)||0):-1;if(!previous||stamp>=prior)latest.set(id,record)});
+      const identity=(kelas,name)=>norm(kelas)+'|'+norm(name);
+      const members=new Set(roster.map(s=>identity(s.kelas,s.name)));
+      const matched=periodScores.filter(record=>scoreMatches(record,assignment)
+        &&(!master.liveRoster||members.has(identity(classOf(record),studentName(record))))),latest=new Map();
+      matched.forEach((record,index)=>{const id=master.liveRoster?identity(classOf(record),studentName(record)):key(record.studentKey||record.santriId||record.studentId||studentName(record)||index),previous=latest.get(id),stamp=Date.parse(record.updated_at||record.updatedAt||record.final_at||record.finalAt||0)||0,prior=previous?(Date.parse(previous.updated_at||previous.updatedAt||previous.final_at||previous.finalAt||0)||0):-1;if(!previous||stamp>=prior)latest.set(id,record)});
       const records=[...latest.values()],entered=records.length,final=records.filter(isFinal).length,partial=Math.max(0,entered-final),denominator=expected||entered;
       return{...assignment,expected:denominator,entered,final,partial,missing:Math.max(0,denominator-entered),progress:denominator?Math.round(entered/denominator*100):0,finalProgress:denominator?Math.round(final/denominator*100):0,records};
     });
     const teachers=new Map();list.forEach(item=>{const id=item.teacherCode||norm(item.teacher);if(!teachers.has(id))teachers.set(id,{id,teacher:item.teacher,teacherCode:item.teacherCode,assignments:[],expected:0,entered:0,final:0,partial:0});const group=teachers.get(id);group.assignments.push(item);group.expected+=item.expected;group.entered+=item.entered;group.final+=item.final;group.partial+=item.partial});
     return[...teachers.values()].map(group=>({...group,progress:group.expected?Math.round(group.entered/group.expected*100):0,finalProgress:group.expected?Math.round(group.final/group.expected*100):0})).sort((a,b)=>a.teacher.localeCompare(b.teacher,'id'));
   }
-  return{MONTHS,norm,key,values,classesOf,unitOf,isPkbm,activeSchedule,classNames,scheduleForReport,teacherCode,teacherName,subject,isQuran,sameSubject,typeOf,periodOf,yearOf,studentName,classOf,isFinal,recordsForPeriod,masterRoster,assignments,scoreMatches,summarize};
+  return{MONTHS,norm,key,values,classesOf,unitOf,isPkbm,activeSchedule,classNames,scheduleForReport,teacherCode,teacherName,subject,isQuran,sameSubject,typeOf,periodOf,yearOf,studentName,classOf,isFinal,recordsForPeriod,currentMaster,masterRoster,assignments,scoreMatches,summarize};
 });
