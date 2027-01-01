@@ -125,6 +125,7 @@
     if(['MENTOR_USRAH','DIREKTUR'].includes(role))add('menu-karakter-semester','Asesmen Karakter CAHAYA Santri','pembinaan/karakter-semester.html','Operasional');
     if(role==='DIREKTUR'||role==='SUPERVISOR' && a.supervisedRoles?.includes('GURU_PONDOK'))add('menu-hasil-uas','Hasil UAS','supervisor/hasil-uas.html','Evaluasi');
     if(role==='DIREKTUR'||role==='SUPERVISOR' && a.supervisedRoles?.includes('GURU_PONDOK'))add('menu-rapot-uas','Raport Santri','admin/rapot-uas.html','Evaluasi');
+    if(role==='DIREKTUR'||role==='SUPERVISOR' && a.supervisedRoles?.includes('GURU_PONDOK'))add('menu-status-asesmen','Status Asesmen CAHAYA','admin/status-asesmen.html','Evaluasi');
     if(role==='SUPERVISOR' && s.supervisorReporter)add('menu-laporan-murojaah','Lapor Kasus / Pelanggaran','guru/lapor-pelanggaran.html?v=315');
     if(role!=='WALI_SANTRI'&&s.psbOperator)add('menu-psb','PSB · Penerimaan Santri Baru','psb/pengurus.html','PSB');
     if(role!=='WALI_SANTRI'&&s.usrahJudge)add('menu-usrah-bersih','Lomba Usrah Teladan · Kebersihan','pembinaan/usrah-bersih.html','Utama');

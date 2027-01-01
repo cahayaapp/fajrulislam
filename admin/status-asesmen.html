@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><!-- ROLE_V2_ENTRY_START -->
+<script src="../js/role-system-v2.js?v=322"></script>
+<script src="../js/role-route-registry-v2.js?v=322"></script>
+<script src="../js/role-navigation-v2.js?v=266"></script>
+<script src="../js/role-scope-v2.js?v=206"></script>
+<script src="../js/role-entry-v2.js?v=266"></script>
+<!-- ROLE_V2_ENTRY_END -->
+  <!-- CAHAYA WHITE-LABEL CONFIG -->
+  <script src="../config/tenant-config.js"></script>
+  <script src="../config/master-data.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status Asesmen CAHAYA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f7fc;color:#163256;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:clamp(14px,4vw,40px)}
+header,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}h1{font-size:clamp(22px,4vw,30px);margin:0}
+select,input,button,article{border:1px solid #cfdeef;background:white;color:inherit;border-radius:12px;padding:10px 14px;font:inherit}
+button{background:#114991;color:white;cursor:pointer}button:disabled{opacity:.6}
+input{flex:1;min-width:150px}article{padding:0;overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+td,th{padding:13px;border-bottom:1px solid #e1ebf5}
+th{background:#e6effb;white-space:nowrap}td:first-child,#info{font-weight:650}
+small{display:block;color:#49627f}
+b{font-size:13px;padding:4px 9px;border-radius:12px;white-space:nowrap;background:#ffe7e8;color:#942239}
+b[data-n="2"]{background:#dbf7eb;color:#086340}b[data-n="1"]{background:#fff0ca;color:#885600}
+</style></head>
+<body><main>
+<header><div><small id="period"></small><h1>Status Asesmen CAHAYA</h1></div><button id="refresh">Muat ulang</button></header>
+<p>Nama penginput tercantum di kolom awal dan akhir semester. Hanya asesmen yang sudah disimpan yang dihitung.</p>
+<nav>
+<select id="group" aria-label="Usrah"><option value="">Semua usrah</option></select>
+<select id="filter" aria-label="Status"><option value="">Semua status</option><option value="0">Belum diisi</option><option value="1">Sebagian</option><option value="2">Lengkap</option></select>
+<input type="search" id="search" placeholder="Cari santri atau penginput" aria-label="Cari santri atau penginput">
+</nav>
+<p id="info" role="status"></p>
+<article><table><thead><tr><th>Santri</th><th>Usrah</th><th>Awal semester</th><th>Akhir semester</th><th>Status</th></tr></thead>
+<tbody id="rows"></tbody></table></article>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import {getDatabase,ref,get} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+const ctx=window.cahayaRoleContext, $=id=>document.getElementById(id);
+if(!['DIREKTUR','SUPERVISOR'].includes(ctx?.activeRole))throw Error('Akses ditolak');
+ctx.assertCurrent();
+const db=getDatabase(initializeApp(window.CAHAYA_CONFIG.firebase));
+const groups=Object.entries(CahayaRoleScopeV2.USRAH_UNITS)
+  .filter(([,unit])=>ctx.unit==='ALL'||ctx.unit===unit).map(([key])=>key);
+groups.forEach(key=>$('group').add(new Option(key,key)));
+const read=async path=>(await get(ref(db,'cahaya_app/'+path))).val();
+const labels=['Belum diisi','Sebagian','Lengkap'];
+let data=null;
+function names(value){
+  if(typeof value==='string')return value.trim()?[value.trim()]:[];
+  if(!value||typeof value!=='object')return [];
+  const name=value.nama||value.namaSantri||value.label;
+  return typeof name==='string'?names(name):Object.values(value).flatMap(names);
+}
+function render(){
+  if(!data)return;
+  ctx.assertCurrent();
+  const q=$('search').value.trim().toLowerCase();
+  const list=data.filter(r=>(!$('group').value||r.usrah===$('group').value)&&
+    [r.name,r.first,r.last].join(' ').toLowerCase().includes(q));
+  const counts=labels.map((label,i)=>list.filter(r=>r.n===i).length+' '+label.toLowerCase());
+  const shown=list.filter(r=>!$('filter').value||String(r.n)===$('filter').value);
+  $('info').textContent=[list.length+' santri',...counts,'Ditampilkan '+shown.length].join('  ·  ');
+  $('rows').replaceChildren(...shown.map(r=>{
+    const tr=document.createElement('tr');
+    for(const text of [r.name,r.usrah,r.first||'Belum',r.last||'Belum'])tr.insertCell().textContent=text;
+    const tag=document.createElement('b');
+    tag.dataset.n=r.n;tag.textContent=labels[r.n];tr.insertCell().append(tag);
+    return tr;
+  }));
+}
+async function load(){
+  data=null;$('refresh').disabled=true;$('rows').replaceChildren();
+  $('info').textContent='Memeriksa asesmen…';
+  const [y,m]=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date()).split('-').map(Number);
+  const start=m<7?y-1:y, year=start+'/'+(start+1), term=m<7?'Genap':'Ganjil';
+  $('period').textContent='Semester '+term+' · '+year+' · '+(ctx.unit==='ALL'?'Semua unit':ctx.unit);
+  try{
+    ctx.assertCurrent();
+    const roster=await Promise.all(groups.map(async usrah=>{
+      const members=names(await read('master_usrah/'+usrah));
+      return [...new Set(members)].sort((a,b)=>a.localeCompare(b,'id')).map(name=>({usrah,name}));
+    }));
+    const results=roster.flat();
+    // Gunakan kunci yang sama dengan form karakter-semester, hanya untuk anggota unit ini.
+    for(let i=0;i<results.length;i+=12){
+      ctx.assertCurrent();
+      await Promise.all(results.slice(i,i+12).map(async row=>{
+        const key='karakter_'+encodeURIComponent(JSON.stringify([row.usrah,row.name,year,term])).replaceAll('.','%2E');
+        const [end,baseline]=await Promise.all([read('asesmen_akhir_semester/'+key),read('asesmen_awal_semester/'+key)]);
+        const initial=baseline?.observasiAwal?baseline:end;
+        row.first=initial?.observasiAwal?(initial.namaPenginput||'Terisi'):'';
+        row.last=end?.observasiPilihan?(end.namaPenginput||'Terisi'):'';
+        row.n=Number(!!row.first)+Number(!!row.last);
+      }));
+    }
+    ctx.assertCurrent();
+    data=results;render();
+  }catch{
+    data=null;$('rows').replaceChildren();
+    $('info').textContent='Status belum dapat diperiksa. Periksa akses dan koneksi, lalu muat ulang.';
+  }finally{$('refresh').disabled=false}
+}
+$('refresh').onclick=load;
+for(const id of ['group','filter','search'])$(id).oninput=render;
+load();
+</script></body></html>

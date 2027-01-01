@@ -10,9 +10,9 @@ for(const role of ['DIREKTUR','SUPERVISOR','GURU_PONDOK','MENTOR_USRAH','WALI_SA
  if(!director)continue;
  const settings={roles:{direktur:{menuSchemaVersion:6,enabledMenus:['menu-hasil-uas'],placements:{sidebar:['menu-hasil-uas']}}}};
  const visible=()=>F.select(items,settings,role,'sidebar').map(item=>item.id);
- assert.deepEqual(visible(),['menu-hasil-uas',id]);
+ assert.deepEqual(visible(),['menu-hasil-uas',id,'menu-status-asesmen']);
  settings.roles.direktur.menuSchemaVersion=7;
- assert.deepEqual(visible(),['menu-hasil-uas']);
+ assert.deepEqual(visible(),['menu-hasil-uas','menu-status-asesmen']);
 }
 for(const unit of ['PUTRA','PUTRI','ALL']){
  const session=R.resolveSession({username:'uji',roleSystemVersion:2,roles:['SUPERVISOR'],assignments:{SUPERVISOR:{unit,supervisedRoles:['GURU_PONDOK']}}});
