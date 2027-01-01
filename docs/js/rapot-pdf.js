@@ -16,9 +16,10 @@ function pageBreaks(paper, pageRatio) {
   const capacity = rect.width * pageRatio;
   // A slightly taller report can still fit on one sheet without splitting signatures.
   if (height <= capacity * 1.12) return [0, 1];
+  // Fill available space with individual assessment cards, keeping each heading with its text.
   const points = [];
   for (const block of paper.querySelectorAll(
-    ":scope > *, .score-table tbody tr, .cahaya-card"
+    ":scope > *, .score-table tbody tr, .surat-list li, .cahaya-card"
   )) {
     const box = block.getBoundingClientRect();
     if (!box.height || block.matches(".section-title,.section-caption,thead,.signature-area")) continue;
@@ -62,9 +63,18 @@ export async function unduhRaport(reports, title, progress) {
       ignoreElements: node => node.matches(".report-paper") && node !== paper,
       onclone: async (doc, copy) => {
         doc.getElementById("loadingOverlay").style.display = "none";
-        copy.style.width = "980px";
+        doc.defaultView.frameElement.style.setProperty("width","1280px","important");
+        copy.style.setProperty("width", "980px", "important");
+        copy.querySelectorAll(".cahaya-grid-fix,.cahaya-fluid-fix,.cahaya-wrap-fix").forEach(node =>
+          node.classList.remove("cahaya-grid-fix","cahaya-fluid-fix","cahaya-wrap-fix"));
+        const desktop = doc.createElement("style");
+        desktop.textContent = `#reportList .identity-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important}
+          #reportList .summary-grid{grid-template-columns:1.65fr 1fr 1fr!important;gap:12px!important}
+          #reportList .report-head{grid-template-columns:300px 1fr!important;align-items:center!important;gap:18px!important}
+          #reportList .cahaya-grid{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}`;
+        doc.head.append(desktop);
         await doc.fonts.ready;
-        await Promise.all([...copy.images || copy.querySelectorAll("img")].map(img => img.decode()));
+        await Promise.all([...copy.querySelectorAll("img")].map(img => img.decode()));
         breaks = pageBreaks(copy, height / width);
       }
     });

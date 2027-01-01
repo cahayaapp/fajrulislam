@@ -132,7 +132,7 @@
     "policy": "scoped"
   },
   "pembinaan/karakter-semester.html": {"menus":["menu-karakter-semester"],"policy":"character-semester"},
-  "admin/rapot-uas.html": {"menus":["menu-rapot-uas"],"policy":"director-v2"},
+  "admin/rapot-uas.html": {"menus":["menu-rapot-uas"],"policy":"uas-results"},
   "supervisor/hasil-uas.html": {"menus":["menu-hasil-uas"],"policy":"uas-results"},
   "supervisor/laporan-akademik.html": {
     "menus": [

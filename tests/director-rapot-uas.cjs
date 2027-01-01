@@ -14,4 +14,10 @@ for(const role of ['DIREKTUR','SUPERVISOR','GURU_PONDOK','MENTOR_USRAH','WALI_SA
  settings.roles.direktur.menuSchemaVersion=7;
  assert.deepEqual(visible(),['menu-hasil-uas']);
 }
+for(const unit of ['PUTRA','PUTRI','ALL']){
+ const session=R.resolveSession({username:'uji',roleSystemVersion:2,roles:['SUPERVISOR'],assignments:{SUPERVISOR:{unit,supervisedRoles:['GURU_PONDOK']}}});
+ assert(N.canAccessRoute(session,route,id).ok);
+ const settings={roles:{supervisor:{menuSchemaVersion:7,enabledMenus:['menu-hasil-uas'],placements:{sidebar:['menu-hasil-uas']}}}};
+ assert(F.select(M.model(session),settings,'SUPERVISOR','sidebar').some(item=>item.id===id));
+}
 console.log('PASS Raport Santri, role scopes and saved sidebar preferences');

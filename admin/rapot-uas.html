@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><!-- ROLE_V2_ENTRY_START -->
-<script src="../js/role-system-v2.js?v=319"></script>
-<script src="../js/role-route-registry-v2.js?v=319"></script>
+<script src="../js/role-system-v2.js?v=321"></script>
+<script src="../js/role-route-registry-v2.js?v=321"></script>
 <script src="../js/role-navigation-v2.js?v=266"></script>
 <script src="../js/role-scope-v2.js?v=206"></script>
 <script src="../js/role-entry-v2.js?v=266"></script>
@@ -12,7 +12,7 @@
   <script src="../config/master-data.js"></script>
   <script src="../js/student-program-applicability.js?v=5"></script>
   <script src="../js/academic-report-score-policy.js?v=2"></script>
-  <script src="../js/cahaya-config-runtime.js" defer></script>
+  <script src="../js/cahaya-config-runtime.js?v=320" defer></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -268,7 +268,7 @@
     }
     .report-paper::before{opacity:.72;background-size:245px 165px}
     .report-head{
-      grid-template-columns:205px 1fr;
+      grid-template-columns:300px 1fr;
       gap:18px;
       min-height:104px;
       padding:16px 20px;
@@ -304,8 +304,7 @@
       text-shadow:none;
       font-weight:900;
     }
-    .report-title-main::after{
-      content:"LAPORAN HASIL BELAJAR SANTRI";
+    .report-subtitle{
       display:block;
       margin-top:7px;
       font-size:10px;
@@ -657,15 +656,41 @@
 
   <link rel="stylesheet" href="../css/cahaya-signature-v87.css?v=87" />
 <style>
+  html body iframe.html2canvas-container{width:1280px!important;max-width:none!important;min-width:1280px!important}
+  .report-paper .logo-wrap {width:100%;max-width:300px;min-height:0}
+  .report-paper .logo-wrap img {display:block;width:100%;height:auto;max-height:none;max-width:100%}
+  .report-paper .report-subtitle{text-align:right;text-transform:uppercase}
+  #reportList .cahaya-grid {grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+  #reportList .report-paper :is(.identity-key,.report-subtitle,.section-caption,.summary-card span,
+    .score-table td,.score-table td strong,.cahaya-card p,.followup-text,.print-date,.signature-role,
+    .ranking-detail span,.tahfiz-stat .label,.tahfiz-cahaya-text,.tahfiz-note,.report-note) {
+    color:#000!important;opacity:1
+  }
+  #reportList .score-table td:nth-child(7) strong {color:#143e79!important}
+  #reportList .rank-summary strong {font-size:17px;line-height:1.25}
+  #reportList .surat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;list-style:none;padding:6px 12px;margin:6px 0 12px;border:1px solid #dce7f8;border-radius:12px;background:white}
+  #reportList .surat-list li{font-size:12px;line-height:1.45;color:#000;padding:5px 0;border-bottom:1px solid #e8eef6;break-inside:avoid}
+  #reportList .surat-list strong{color:#183157}
+  @media screen and (max-width:600px){#reportList .surat-list{grid-template-columns:1fr}}
+  /* The shared inset highlight can obscure text during canvas export. */
+  .report-paper :is(.cahaya-card,.summary-card)::after{content:none!important}
   @media print {
     @page {size:A4 portrait;margin:8mm}
     html,body {margin:0!important;padding:0!important;background:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
     body {font-family:"Nunito","Poppins",Arial,sans-serif!important;color:#31415f!important}
     .screen-only,#loadingOverlay {display:none!important}
+    html body:not(.cahaya-shell-page),html.cahaya-v2 body.ui-feature main.app-shell.ui-page.ui-legacy-page,html body #reportArea,html body #reportList {margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+    #reportArea.ui-panel{background:none!important;border-radius:0!important}
+    #reportList .identity-grid {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important}
+    #reportList .summary-grid {grid-template-columns:1.65fr 1fr 1fr!important;gap:12px!important}
+    #reportList .report-head {align-items:center!important;gap:18px!important}
     .app-shell,#reportList {display:block!important;padding:0!important;margin:0!important;max-width:none!important}
-    #reportList .report-paper {width:980px!important;zoom:.745;box-shadow:none;overflow:visible}
+    #reportList .report-paper {width:980px!important;zoom:.72;box-shadow:none;overflow:visible}
+    #reportList .signature-area {margin-top:18px;row-gap:12px;padding-top:0}
+    #reportList .signature-name {min-height:48px}
+    #reportList .cahaya-card {padding-block:6px}
     .score-wrap,.score-table {overflow:visible}
-    .report-head,.identity-grid,.summary-grid,.meta-grid,.cahaya-card,.followup-box,.signature-area,#rTahfizSection,tr {break-inside:avoid}
+    .report-head,.identity-grid,.summary-grid,.meta-grid,.cahaya-card,.followup-box,.signature-area,.surat-list li,tr {break-inside:avoid}
     .section-title,.section-caption,.signature-area {break-after:avoid}
     thead {display:table-header-group}
   }
@@ -723,11 +748,11 @@
     <article class="report-paper report-item">
       <header class="report-head">
         <div class="logo-wrap">
-          <img src="../assets/logo-pesantren.png" alt="Logo Pesantren" onerror="this.style.display='none'">
+          <img data-preserve-logo src="../assets/logo-pesantren.png" alt="Pesantren Cahaya Fajrul Islam – Holistic Islamic School" onerror="this.style.display='none'">
         </div>
         <div class="report-head-right">
           <div class="report-title-block">
-            <div class="report-title-main">Raport Keilmuan<br>dan Kepribadian</div>
+            <div class="report-title-main">Raport Keilmuan<br>dan Kepribadian<span class="report-subtitle">Laporan Hasil Belajar Santri</span></div>
           </div>
         </div>
       </header>
@@ -790,27 +815,12 @@
         </div>
       </div>
 
-      <section id="rTahfizSection">
-        <h2 class="section-title">B. Ringkasan Hafalan Al-Qur'an</h2>
-
-        <div class="premium-box tahfiz-box" id="rTahfizBox">
-          <div class="premium-box-title">
-            <h3>Rekap Tahfiz</h3>
-            <span class="premium-badge">Tahfiz</span>
-          </div>
-          <div class="tahfiz-stats">
-            <div class="tahfiz-stat"><span class="label">Jumlah Juz</span><span class="value" id="rTahfizJuz">-</span></div>
-            <div class="tahfiz-stat"><span class="label">Jumlah Halaman</span><span class="value" id="rTahfizHalaman">-</span></div>
-            <div class="tahfiz-stat"><span class="label">Jumlah Surat</span><span class="value" id="rTahfizSurat">-</span></div>
-          </div>
-          <div class="tahfiz-cahaya-box" id="rTahfizCahayaBox" hidden>
-            <div class="tahfiz-cahaya-title">🌟 Tahfiz CAHAYA</div>
-            <div class="tahfiz-cahaya-text" id="rTahfizCahayaText">-</div>
-          </div>
-        </div>
+      <section id="rTahfizSection" hidden>
+        <h2 class="section-title">B. Setoran Tahfiz (Seluruh Riwayat)</h2>
+        <ul class="surat-list" id="rDaftarSurat"></ul>
       </section>
 
-      <h2 class="section-title">C. Asesmen Kepribadian CAHAYA</h2>
+      <h2 id="rJudulAsesmen" class="section-title">C. Asesmen Kepribadian CAHAYA</h2>
       <p class="section-caption" id="rAsesmenInfo"></p>
 
       <div class="cahaya-grid">
@@ -856,8 +866,18 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, get, push, update, query, orderByChild, equalTo, startAt, endAt, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, get, push, update, query, orderByChild, equalTo, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
+  const scope = window.cahayaRoleContext;
+  if (!scope || !["DIREKTUR","SUPERVISOR"].includes(scope.activeRole)) {
+    elAksesDitolak();
+    throw new Error("Akses rapor tidak tersedia untuk sesi ini.");
+  }
+  function elAksesDitolak(){
+    document.body.textContent = "Masuk dengan akun Direktur atau Supervisor Pendidikan untuk membuka rapor.";
+  }
+  const sesuaiUnit = label => scope.unit === "ALL" || String(label || "").toUpperCase().split(/\s+/).includes(scope.unit);
+  const nilaiDalamUnit = row => sesuaiUnit(row.kelas || row.kelas_kelompok);
   const firebaseConfig = window.CAHAYA_CONFIG.firebase;
 
   const app = initializeApp(firebaseConfig);
@@ -877,13 +897,13 @@
   let quranAssignments = {};
   let semuaNilai = [];
   let semuaAsesmen = [];
-  let semuaTahfiz = [];
+  let riwayatTahfiz = null;
   let stopPantauNilai = null;
   let antreanSinkronNilai = Promise.resolve();
   let timerRenderNilai = null;
   let intervalCadanganNilai = null;
 
-  // Data mushaf digunakan untuk menghitung total juz, halaman, dan surat dari riwayat setoran.
+  // Urutan dan jumlah ayat untuk membaca setoran lintas surat.
   const quranDb = [
     { nama: "Al-Fatihah", ayat: 7, pages: 1 }, { nama: "Al-Baqarah", ayat: 286, pages: 48 }, { nama: "Ali 'Imran", ayat: 200, pages: 27 },
     { nama: "An-Nisa'", ayat: 176, pages: 29 }, { nama: "Al-Ma'idah", ayat: 120, pages: 21 }, { nama: "Al-An'am", ayat: 165, pages: 23 },
@@ -1273,7 +1293,7 @@
       const versi = versiPeriode;
       const snapshot = await bacaSumberNilai();
       if (versi !== versiPeriode) return;
-      semuaNilai = Object.entries(snapshot.val() || {}).map(([id, value]) => ({ id, ...value }));
+      semuaNilai = Object.entries(snapshot.val() || {}).map(([id, value]) => ({ id, ...value })).filter(nilaiDalamUnit);
       jadwalkanPerbaruiRaportNilai();
     } catch (error) {
       console.warn("Gagal mengambil pembaruan nilai terbaru:", error);
@@ -1352,6 +1372,7 @@
       ? masterAkademik.halqah?.["Halqah Ilmiyah"] || masterAkademik.halqah?.["Halqah Ilmiyyah"]
       : masterAkademik.kelas;
     for (const [label, peserta] of Object.entries(sumber || {})) {
+      if (!sesuaiUnit(label)) continue;
       kelas[label] = Object.values(peserta || {}).map(p => typeof p === "string" ? p :
         p?.namaSantri || p?.nama_santri || p?.nama || p?.name).filter(Boolean);
     }
@@ -1497,145 +1518,74 @@
     const semester = el("semester").value;
 
     return semuaAsesmen
+      .filter(a => !a.kelas || sesuaiUnit(a.kelas))
+      .filter(a => !a.usrah || !CahayaRoleScopeV2.USRAH_UNITS[a.usrah] || sesuaiUnit(CahayaRoleScopeV2.USRAH_UNITS[a.usrah]))
       .filter(a => namaSama(a.namaSantri, namaSantri))
       .filter(a => tahunCocok(a?.periode?.tahunPelajaran, tahun))
       .filter(a => semesterCocok(a?.periode?.semester, semester))
       .sort((a,b) => new Date(b.tanggalAsesmen || b.timestamp || 0) - new Date(a.tanggalAsesmen || a.timestamp || 0))[0] || null;
   }
 
-  function cariIndexSurat(nama) {
-    const bersih = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const target = bersih(nama);
-    return quranDb.findIndex(surat => bersih(surat.nama) === target);
-  }
+  const kunciSurat = nama => normal(nama).replace(/[^a-z0-9]/g, "");
+  const indeksSurat = new Map(quranDb.map((s,i)=>[kunciSurat(s.nama),i]));
+  // Ejaan pada form setoran berbeda dari beberapa nama dalam arsip.
+  for (const [nama, nomor] of Object.entries({"Ad-Zariyat":51,"At-Taghabun":64,
+      "Al-Ghasyiyah":88,"Quraisyi":106,"Al-Masad":111})) indeksSurat.set(kunciSurat(nama),nomor-1);
 
-  function kalkulasiCapaianTahfiz(arrAyat) {
-    let totalSurat = 0;
-    let totalHalaman = 0;
-
-    quranDb.forEach((surat, index) => {
-      const ayatTercapai = Number(arrAyat[index]) || 0;
-      if (ayatTercapai > 0) {
-        totalSurat += 1;
-        totalHalaman += (ayatTercapai / surat.ayat) * surat.pages;
-      }
-    });
-
-    return {
-      juz: (totalHalaman / 20).toFixed(2),
-      halaman: Math.round(totalHalaman),
-      surat: totalSurat
-    };
-  }
-
-  function jalankanParserSetoran(teksSetoran, arrayTarget) {
-    const bagian = String(teksSetoran || "").split(",");
-    bagian.forEach(raw => {
-      const part = raw.trim();
-      if (!part) return;
-
-      const rentangBanyak = part.match(/(.*?)\s*s\/d\s*(.*?)\s*\(Ayat\s*(\d+)\)/i);
-      if (rentangBanyak) {
-        const idxAwal = cariIndexSurat(rentangBanyak[1]);
-        const idxAkhir = cariIndexSurat(rentangBanyak[2]);
-        const ayatAkhir = parseInt(rentangBanyak[3], 10);
-        if (idxAwal !== -1 && idxAkhir !== -1 && ayatAkhir) {
-          const awal = Math.min(idxAwal, idxAkhir);
-          const akhir = Math.max(idxAwal, idxAkhir);
-          for (let i = awal; i < akhir; i++) arrayTarget[i] = quranDb[i].ayat;
-          arrayTarget[akhir] = Math.max(arrayTarget[akhir], ayatAkhir);
-        }
-        return;
-      }
-
-      const rentangTunggal = part.match(/(.*?)\s*\(\s*\d+\s*-\s*(\d+)\s*\)/i);
-      if (rentangTunggal) {
-        const idx = cariIndexSurat(rentangTunggal[1]);
-        const ayatAkhir = parseInt(rentangTunggal[2], 10);
-        if (idx !== -1 && ayatAkhir) arrayTarget[idx] = Math.max(arrayTarget[idx], ayatAkhir);
-      }
-    });
-  }
-
-  /*
-    SUMBER TAHFIZ
-    Data berasal dari: cahaya_app/setoran_tahfiz.
-    Seluruh setoran sejak awal dipakai, dengan batas terakhir 02 Juli pada akhir
-    tahun akademik yang dipilih. Kolom `tanggal` adalah tanggal setoran utama.
-  */
-  function ambilTanggalSetoranTahfiz(record) {
-    const kolomTanggal = [
-      "tanggal", "tanggal_setoran", "tanggalSetoran", "waktuSimpan", "timestamp", "createdAt"
-    ];
-
-    for (const kolom of kolomTanggal) {
-      const date = parseTanggalNilai(record?.[kolom]);
-      if (date) return date;
+  function daftarSetoran(records, namaSantri) {
+    const ayat = new Map();
+    function tambah(i,awal,akhir) {
+      if (!quranDb[i] || !Number.isInteger(awal) || !Number.isInteger(akhir) ||
+          awal<1 || akhir<awal || akhir>quranDb[i].ayat) return;
+      if (!ayat.has(i)) ayat.set(i,[]);
+      ayat.get(i).push([awal,akhir]);
     }
-
-    return tanggalDariFirebasePushId(record?.id);
-  }
-
-  function batasTahfizRaport() {
-    const tahun = Number(el("tahunAkademik").value.slice(0,4));
-    return el("semester").value === "Ganjil" ? new Date(tahun,11,31,23,59,59,999) : new Date(tahun+1,6,2,23,59,59,999);
-  }
-
-  function setoranTahfizMasukRaport(record) {
-    const tanggalSetoran = ambilTanggalSetoranTahfiz(record);
-    return !!tanggalSetoran && tanggalSetoran <= batasTahfizRaport();
+    function lintas(awal,akhir,terakhir) {
+      if (!quranDb[awal] || !quranDb[akhir] || !Number.isInteger(terakhir) ||
+          terakhir<1 || terakhir>quranDb[akhir].ayat) return;
+      const arah = awal<=akhir ? 1 : -1;
+      for (let i=awal;i!==akhir;i+=arah) tambah(i,1,quranDb[i].ayat);
+      tambah(akhir,1,terakhir);
+    }
+    const cari = nama=>indeksSurat.get(kunciSurat(nama));
+    const bukanHafalan = r => /tahsin|muroja|muraja|talaqqi/.test(normal(r.program)+" "+normal(r.jenisInput)) || r.jenisMurojaah;
+    const unitKelas = label => String(label || "").toUpperCase().match(/\bPUTR[AI]\b/)?.[0];
+    const unitSantri = unitKelas(cariKelasIlmiyah(namaSantri));
+    for (const record of records) {
+      const unitSetoran = unitKelas(record.kelas || record.kelompok || record.unit);
+      if (unitSantri && unitSetoran && unitSantri !== unitSetoran) continue;
+      if (bukanHafalan(record)) continue;
+      for (const item of Object.values(record.data || {})) {
+        if (!item || bukanHafalan(item) || !namaSama(item.nama || item.namaSantri, namaSantri)) continue;
+        const rentang = item.rentangSurat;
+        if (rentang?.nomorSuratAwal && rentang.nomorSuratAkhir && rentang.ayatTerakhir) {
+          lintas(Number(rentang.nomorSuratAwal)-1,Number(rentang.nomorSuratAkhir)-1,Number(rentang.ayatTerakhir));
+          continue;
+        }
+        for (const teks of String(item.setoran || "").split(/[,;\n]/)) {
+          const banyak = teks.match(/^(.+?)\s+s\/d\s+(.+?)\s*\(\s*ayat\s*(\d+)\s*\)\s*$/i);
+          if (banyak) {
+            lintas(cari(banyak[1]),cari(banyak[2]),Number(banyak[3]));
+            continue;
+          }
+          const satu = teks.match(/^(.+?)\s*\(\s*(?:ayat\s*)?(\d+)(?:\s*[-–—]\s*(\d+))?\s*\)\s*$/i);
+          if (satu) tambah(cari(satu[1]),Number(satu[2]),Number(satu[3]||satu[2]));
+        }
+      }
+    }
+    return [...ayat].sort(([a],[b])=>a-b).map(([i,ranges])=>{
+      const gabungan = [];
+      for (const [awal,akhir] of ranges.sort(([a],[b])=>a-b)) {
+        const last = gabungan.at(-1);
+        if (last && awal<=last[1]+1) last[1]=Math.max(last[1],akhir);
+        else gabungan.push([awal,akhir]);
+      }
+      return {surat:quranDb[i].nama, ayat:gabungan.map(([a,b])=>a===b ? String(a) : `${a}–${b}`).join(", ")};
+    });
   }
 
   function ambilDataTahfizSantri(namaSantri) {
-    const cutoff=batasTahfizRaport();
-    const at=cutoff.getFullYear()+'-'+String(cutoff.getMonth()+1).padStart(2,'0')+'-'+String(cutoff.getDate()).padStart(2,'0');
-    const placement=CahayaStudentProgramApplicability.getQuranProgramPlacement(namaSantri,at,quranAssignments,null,quranReportContext({}));
-    if(placement.programQuran==='TAHSIN')return {hasData:false};
-    const pencapaian = new Array(quranDb.length).fill(0);
-    let jumlahSetoran = 0;
-    const setoranCahaya = [];
-
-    semuaTahfiz.filter(setoranTahfizMasukRaport).forEach(record => {
-      const dataSetoran = Array.isArray(record.data) ? record.data : [];
-      dataSetoran.forEach(item => {
-        if (namaSama(item?.nama, namaSantri)) {
-          jalankanParserSetoran(item?.setoran || "", pencapaian);
-          jumlahSetoran += 1;
-
-          const keterangan = String(item?.keterangan || "").toLowerCase();
-          if (keterangan.includes("disetorkan beserta terjemah")) {
-            setoranCahaya.push({
-              setoran: String(item?.setoran || "").trim(),
-              tanggal: ambilTanggalSetoranTahfiz(record)
-            });
-          }
-        }
-      });
-    });
-
-    if (!jumlahSetoran) {
-      return {
-        hasData: false,
-        juz: "-", halaman: "-", surat: "-",
-        hasCahaya: false,
-        cahayaText: ""
-      };
-    }
-
-    const total = kalkulasiCapaianTahfiz(pencapaian);
-    const hasData = Number(total.surat) > 0 || Number(total.halaman) > 0 || Number(total.juz) > 0;
-    const rangkumanCahaya = [...new Set(setoranCahaya.map(item => item.setoran).filter(Boolean))];
-    const tampilRangkuman = rangkumanCahaya.slice(0, 3).join("; ");
-    const sisa = Math.max(0, rangkumanCahaya.length - 3);
-
-    return {
-      hasData,
-      ...total,
-      hasCahaya: setoranCahaya.length > 0,
-      cahayaText: setoranCahaya.length > 0
-        ? `${setoranCahaya.length} setoran terintegrasi. ${tampilRangkuman}${sisa ? `; dan ${sisa} setoran lainnya.` : ""}`
-        : ""
-    };
+    return daftarSetoran(riwayatTahfiz?.get(normalNama(namaSantri)) || [], namaSantri);
   }
 
   function isKelasPutri(kelasNama) {
@@ -1768,19 +1718,16 @@
     setText(scope, "rNaqib", asesmen.namaNaqib || "................................................");
   }
 
-  function tampilkanTahfiz(scope, dataTahfiz) {
-    const section = scope.querySelector("#rTahfizSection");
-    const hasData = !!dataTahfiz?.hasData;
-    if (section) section.hidden = !hasData;
-    if (!hasData) return;
-
-    setText(scope, "rTahfizJuz", dataTahfiz.juz);
-    setText(scope, "rTahfizHalaman", dataTahfiz.halaman);
-    setText(scope, "rTahfizSurat", dataTahfiz.surat);
-
-    const cahayaBox = scope.querySelector("#rTahfizCahayaBox");
-    if (cahayaBox) cahayaBox.hidden = !dataTahfiz.hasCahaya;
-    if (dataTahfiz.hasCahaya) setText(scope, "rTahfizCahayaText", dataTahfiz.cahayaText);
+  function tampilkanTahfiz(scope, daftar) {
+    setText(scope, "rJudulAsesmen", (daftar.length ? "C" : "B") + ". Asesmen Kepribadian CAHAYA");
+    scope.querySelector("#rTahfizSection").hidden = !daftar.length;
+    scope.querySelector("#rDaftarSurat").replaceChildren(...daftar.map(({surat,ayat})=>{
+      const baris = document.createElement("li");
+      const nama = document.createElement("strong");
+      nama.textContent = surat;
+      baris.append(nama, " ayat " + ayat);
+      return baris;
+    }));
   }
 
   function tampilkanPeringkat(scope, dataRanking) {
@@ -1846,7 +1793,7 @@
     const daftarNilai = ambilNilaiSantri(nama);
     const asesmen = ambilAsesmenSantri(nama);
     const kelasIlmiyah = cariKelasIlmiyah(nama);
-    const keputusan = tentukanKeputusanKenaikan(daftarNilai, nama);
+    const ganjil = el("semester").value === "Ganjil";
     const dataTahfiz = ambilDataTahfizSantri(nama);
     const dataRanking = ambilPeringkatKelas(kelasIlmiyah, nama);
 
@@ -1859,13 +1806,26 @@
     tampilkanNilai(paper, daftarNilai);
     if (!arsipGenap()) setText(paper, "rKKM", [...new Set(daftarNilai.map(n=>n.kkm))].join(" / ") || "–");
     tampilkanTahfiz(paper, dataTahfiz);
-    tampilkanPeringkat(paper, dataRanking);
     tampilkanAsesmen(paper, asesmen, nama);
 
-    const decisionCard = paper.querySelector("#rKeputusanCard");
-    if (decisionCard) decisionCard.className = `summary-card decision-card ${keputusan.className}`;
-    setText(paper, "rKeputusanStatus", keputusan.status);
-    setText(paper, "rKeputusanNote", keputusan.note);
+    if (ganjil) {
+      paper.querySelector("#rMetaGrid")?.remove();
+      const card = paper.querySelector("#rKeputusanCard, .rank-summary");
+      card.removeAttribute("id");
+      card.className = "summary-card rank-summary";
+      const label = document.createElement("span");
+      label.textContent = "Peringkat Kelas";
+      const rank = document.createElement("strong");
+      rank.textContent = dataRanking.currentRank > 0
+        ? `${dataRanking.currentRank} dari ${dataRanking.total} santri` : "–";
+      card.replaceChildren(label, rank);
+    } else {
+      tampilkanPeringkat(paper, dataRanking);
+      const keputusan = tentukanKeputusanKenaikan(daftarNilai, nama);
+      paper.querySelector("#rKeputusanCard").className = `summary-card decision-card ${keputusan.className}`;
+      setText(paper, "rKeputusanStatus", keputusan.status);
+      setText(paper, "rKeputusanNote", keputusan.note);
+    }
 
     setText(
       paper,
@@ -1887,6 +1847,7 @@
   }
 
   async function tampilkanRaport() {
+    scope.assertCurrent();
     if (sedangRenderRaport) return;
 
     const pilihanNama = el("namaSantri").value;
@@ -1944,28 +1905,32 @@
 
   async function muatTahfizLatar(versi) {
     try {
-      const tahunValue = String(el("tahunAkademik")?.value || "2025/2026");
-      const tahunAwal = Number((tahunValue.match(/\d{4}/) || ["2025"])[0]);
-      const mulai = `${tahunAwal}-07-01`;
-      const selesai = el("semester").value === "Ganjil" ? `${tahunAwal}-12-31` : `${tahunAwal + 1}-07-02`;
-      const snapshot = await get(query(
-        ref(db, "cahaya_app/setoran_tahfiz"),
-        orderByChild("tanggal"),
-        startAt(mulai),
-        endAt(selesai),
-        limitToLast(2500)
-      ));
+      // Riwayat lintas kelas dan semester. Muat ulang hanya saat diminta.
+      if (riwayatTahfiz) return;
+      const snapshot = await get(ref(db, "cahaya_app/setoran_tahfiz"));
       if (versi !== versiPeriode) return;
-      semuaTahfiz = Object.entries(snapshot.val() || {}).map(([id, value]) => ({ id, ...value }));
+      scope.assertCurrent();
+      const indeks = new Map();
+      for (const record of Object.values(snapshot.val() || {})) {
+        if (!record || !sesuaiUnit(record.kelas || record.kelompok || record.unit)) continue;
+        for (const item of Object.values(record.data || {})) {
+          const nama = normalNama(item?.nama || item?.namaSantri);
+          if (!nama) continue;
+          if (!indeks.has(nama)) indeks.set(nama, []);
+          indeks.get(nama).push({ ...record, data: [item] });
+        }
+      }
+      riwayatTahfiz = indeks;
 
-      // Perbarui ringkasan tahfiz seluruh raport yang sedang ditampilkan.
+      // Perbarui daftar setoran tahfiz seluruh raport yang sedang ditampilkan.
       daftarRaportTampil.forEach(({ nama, paper }) => {
         tampilkanTahfiz(paper, ambilDataTahfizSantri(nama));
       });
     } catch (error) {
       if (versi !== versiPeriode) return;
       console.warn("Data tahfiz belum dapat dimuat:", error);
-      semuaTahfiz = [];
+      alert("Setoran tahfiz gagal dimuat. Muat ulang data sebelum mencetak rapor agar daftar surat dan ayat ikut tercetak.");
+      riwayatTahfiz = null;
     }
   }
 
@@ -1979,12 +1944,12 @@
   }
 
   async function muatData() {
+    scope.assertCurrent();
     const versi = ++versiPeriode;
     tutupRaport();
     el("btnTampilkan").disabled = true;
     el("loadingOverlay").style.display = "flex";
     el("loadingOverlay").querySelector(".loader-box").textContent = "Memuat data e-Raport…";
-    semuaTahfiz = [];
     semuaNilai = [];
     try {
       const [masterSnap, nilaiSnap, asesmenSnap, programSnap] = await Promise.all([
@@ -1995,7 +1960,7 @@
       ]);
       if (versi !== versiPeriode) return;
       masterAkademik = masterSnap.val() || {};
-      semuaNilai = Object.entries(nilaiSnap.val() || {}).map(([id, value]) => ({ id, ...value }));
+      semuaNilai = Object.entries(nilaiSnap.val() || {}).map(([id, value]) => ({ id, ...value })).filter(nilaiDalamUnit);
       quranAssignments = programSnap.val() || {};
       semuaAsesmen = Object.entries(asesmenSnap.val() || {}).map(([id, value]) => ({ id, ...value }));
       isiPilihanTahun();
@@ -2028,7 +1993,10 @@
   });
   el("namaSantri").addEventListener("change", tutupRaport);
   el("btnTampilkan").addEventListener("click", tampilkanRaport);
-  el("btnMuatUlang").addEventListener("click", muatData);
+  el("btnMuatUlang").addEventListener("click", () => {
+    riwayatTahfiz = null;
+    muatData();
+  });
 
   function namaDokumen() {
     const nama = daftarRaportTampil.length === 1 ? daftarRaportTampil[0].nama
@@ -2047,7 +2015,7 @@
     for (const [doc, lama] of judulCetak || []) doc.title = lama;
     judulCetak = null;
   });
-  el("btnPrint").addEventListener("click", () => window.print());
+  el("btnPrint").addEventListener("click", () => {scope.assertCurrent(); window.print()});
   el("btnCetak").addEventListener("click", async () => {
     if (!daftarRaportTampil.length || sedangRenderRaport) return;
     const overlay = el("loadingOverlay");
@@ -2057,7 +2025,8 @@
     const pesan = teks => overlay.querySelector(".loader-box").textContent = teks;
     pesan("Menyiapkan PDF…");
     try {
-      const { unduhRaport } = await import("../js/rapot-pdf.js?v=1");
+      scope.assertCurrent();
+      const { unduhRaport } = await import("../js/rapot-pdf.js?v=5");
       await unduhRaport(daftarRaportTampil, namaDokumen(), pesan);
     } catch (error) {
       console.error(error);

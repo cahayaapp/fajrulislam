@@ -82,7 +82,7 @@
     try{
       if(document.title){phrases.forEach(([r,to])=>document.title=document.title.replace(r,to));if(!document.title.includes(app.shortName||''))document.title=`${document.title} • ${app.shortName||app.name}`}
       const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/i.test(n.parentElement?.tagName||'')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=walker.nextNode())replaceTextNode(n);
-      scope.querySelectorAll?.('img').forEach(img=>{const src=img.getAttribute('src')||'';if(/(?:logofi|logo-pesantren)/i.test(src)&&brand.logo){img.src=window.CahayaConfig.asset(brand.logo);img.alt=brand.logoAlt||app.institutionName||'Logo'}});
+      scope.querySelectorAll?.('img:not([data-preserve-logo])').forEach(img=>{const src=img.getAttribute('src')||'';if(/(?:logofi|logo-pesantren)/i.test(src)&&brand.logo){img.src=window.CahayaConfig.asset(brand.logo);img.alt=brand.logoAlt||app.institutionName||'Logo'}});
       let icon=document.querySelector('link[rel~="icon"]');if(!icon){icon=document.createElement('link');icon.rel='icon';document.head.appendChild(icon)}if(brand.favicon)icon.href=window.CahayaConfig.asset(brand.favicon);
       document.querySelectorAll('[data-cahaya-app-name]').forEach(el=>el.textContent=app.name||'CAHAYA App');
       document.querySelectorAll('[data-cahaya-institution]').forEach(el=>el.textContent=app.institutionName||'');
