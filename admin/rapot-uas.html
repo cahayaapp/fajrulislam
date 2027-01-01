@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><!-- ROLE_V2_ENTRY_START -->
-<script src="../js/role-system-v2.js?v=266"></script>
-<script src="../js/role-route-registry-v2.js?v=266"></script>
+<script src="../js/role-system-v2.js?v=319"></script>
+<script src="../js/role-route-registry-v2.js?v=319"></script>
 <script src="../js/role-navigation-v2.js?v=266"></script>
 <script src="../js/role-scope-v2.js?v=206"></script>
 <script src="../js/role-entry-v2.js?v=266"></script>
@@ -91,7 +91,8 @@
 
     /* Lembar raport */
     #reportArea{display:none}
-    #reportList{display:grid; gap:22px}
+    #reportList{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+    #reportList .report-paper{min-width:0;width:100%}
     .report-paper.report-item{page-break-after:always; break-after:page}
     .report-paper.report-item:last-child{page-break-after:auto; break-after:auto}
     .report-paper{
@@ -176,6 +177,12 @@
     .top-rank{display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg, #d6a93b, #f5e3b4); color:#6b4c07; font-weight:800}
     .rank-note{margin-top:8px; font-size:11px; color:var(--muted); line-height:1.45}
     .score-table{border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:16px}
+    .score-wrap{max-width:100%;overflow-x:auto}
+    .score-table{width:100%;font-variant-numeric:tabular-nums}
+    .score-table :is(td,th){overflow-wrap:anywhere}
+    .score-table td:nth-child(7){color:#143e79;font-weight:800;background:#edf4ff}
+    @media screen{.score-wrap .score-table{min-width:720px!important}}
+
     .score-table th:first-child{border-top-left-radius:14px}
     .score-table th:last-child{border-top-right-radius:14px}
     .score-table td,.score-table th{background-clip:padding-box}
@@ -183,8 +190,6 @@
     .cahaya-card{border-radius:16px; background:rgba(255,255,255,.92); box-shadow:0 5px 16px rgba(15,23,42,.03)}
     .followup-box{border-radius:16px; background:rgba(255,255,255,.92)}
     .signature-area{padding-top:8px}
-    #printPageNumbers{display:none; position:absolute; inset:0; pointer-events:none}
-    .page-print-number{display:none; position:absolute; right:6px; font-size:10px; color:#56657c}
     table{width:100%; border-collapse:collapse}
     .score-table{font-size:12px}
     .score-table th,.score-table td{border:1px solid #bfcbd8; padding:8px 7px; vertical-align:top}
@@ -212,7 +217,7 @@
       background:rgba(255,255,255,.88); backdrop-filter:blur(3px);
     }
     .loader-box{padding:18px 22px; border-radius:12px; background:#fff; border:1px solid var(--line); color:var(--navy); font-weight:700; box-shadow:0 10px 30px rgba(15,23,42,.12)}
-    @media(max-width:800px){
+    @media screen and (max-width:800px){
       .filter-grid{grid-template-columns:1fr 1fr}
       .report-paper{padding:18px}
       .identity-grid{grid-template-columns:1fr; gap:8px}
@@ -230,7 +235,7 @@
       .score-table{font-size:11px}
       .score-table th,.score-table td{padding:6px 5px}
     }
-    @media(max-width:500px){
+    @media screen and (max-width:500px){
       .filter-grid{grid-template-columns:1fr}
       .identity-item{grid-template-columns:108px 10px 1fr}
       .summary-grid{grid-template-columns:1fr}
@@ -238,55 +243,7 @@
       .app-shell{padding:15px 10px 30px}
       .panel{padding:15px}
     }
-    @media print{
-      @page{size:A4 portrait; margin:11mm}
-      body{background:#fff; font-size:11pt}
-      .app-shell{max-width:none; margin:0; padding:0}
-      .screen-only,.panel.filter-panel,.page-heading{display:none!important}
-      #reportArea{display:block!important}
-      .report-paper{border:0; box-shadow:none; padding:0; border-radius:0}
-      .report-head{grid-template-columns:200px 1fr; gap:12px; padding:12px 14px 10px; margin:0 0 12px; border-radius:14px}
-      .logo-wrap{width:190px; min-height:68px}
-      .logo-wrap img{max-width:190px; max-height:72px; width:100%; height:auto}
-      .report-head-right{justify-content:flex-end}
-      .report-title-block{text-align:right}
-      .report-title-main{font-size:16pt}
-      .identity-grid{grid-template-columns:repeat(2, minmax(0,1fr)); padding:11px 0 8px; font-size:10pt}
-      .identity-item{grid-template-columns:102px 11px 1fr}
-      .section-title{margin:12px 0 6px; font-size:11pt}
-      .section-caption{font-size:8.5pt; margin-bottom:6px}
-      .summary-grid{gap:7px; margin-bottom:8px}
-      .summary-card{padding:7px 8px}
-      .summary-card strong{font-size:14pt}
-      .insight-grid{grid-template-columns:1fr 1.2fr; gap:10px; margin-bottom:10px}
-      .premium-box{padding:10px; border-radius:14px}
-      .premium-box-title h3{font-size:10.5pt}
-      .premium-badge{font-size:7.2pt; padding:3px 7px}
-      .tahfiz-stat{padding:9px 6px; border-radius:12px}
-      .tahfiz-stat .label{font-size:8pt; margin-bottom:3px}
-      .tahfiz-stat .value{font-size:15pt}
-      .ranking-meta{gap:6px; margin:2px 0 8px}
-      .ranking-pill{font-size:8pt; padding:4px 8px}
-      .ranking-table{font-size:8.4pt; border-spacing:0 4px}
-      .ranking-table th{font-size:7.4pt; padding:0 7px 3px}
-      .ranking-table td{padding:6px 7px}
-      .rank-note{font-size:7.7pt; margin-top:5px}
-      .decision-card .decision-badge{font-size:9.2pt}
-      .decision-card .decision-note{font-size:7.8pt; margin-top:4px; line-height:1.35}
-      .score-table{font-size:8.7pt}
-      .score-table th,.score-table td{padding:5px 4px}
-      .cahaya-grid{gap:6px}
-      .cahaya-card{padding:7px 8px; min-height:0; break-inside:avoid}
-      .cahaya-card h3{font-size:9.3pt; margin-bottom:3px}
-      .cahaya-card p,.followup-text{font-size:8.7pt; line-height:1.38}
-      .followup-box{padding:8px; margin-top:6px; break-inside:avoid}
-      .followup-label{font-size:9pt}
-      .signature-area{margin-top:22px; font-size:9pt}
-      .signature-line{margin-top:42px}
-      .print-date{font-size:8pt; margin-top:11px}
-      .report-note{font-size:8pt; margin-top:5px}
-      .print-page-number{display:block; position:fixed; right:0; bottom:0; font-size:8pt; color:#475569}
-          }
+
 
     /* =========================================================
        FINAL PREMIUM RAPORT LAYOUT — COMPACT RUANGGURU STYLE
@@ -477,10 +434,6 @@
     .score-table th{background:#e9f1ff;color:#184485;font-size:9px;letter-spacing:.25px;text-transform:uppercase}
     .score-table tbody tr:last-child td{border-bottom:0}
     .score-table tbody tr:nth-child(even) td{background:#f8fbff}
-    .score-table th:nth-child(1){width:38px}
-    .score-table th:nth-child(3){width:64px}
-    .score-table th:nth-child(4){width:105px}
-    .score-table th:nth-child(5){width:150px}
     .report-note{margin:5px 0 0;font-size:9px;line-height:1.3;color:#76859f}
     .cahaya-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
     .cahaya-card{
@@ -505,7 +458,7 @@
     .report-head{background:linear-gradient(135deg,#edf4ff 0%,#f8fbff 58%,#fff8ec 100%); box-shadow:0 12px 30px rgba(128,149,183,.12)}
     .identity-grid{box-shadow:0 8px 18px rgba(132,154,189,.08)}
 
-    @media(max-width:800px){
+    @media screen and (max-width:800px){
       .report-paper{padding:16px;border-radius:18px}
       .report-head{grid-template-columns:1fr;min-height:auto;padding:14px;margin:0 0 10px;border-radius:15px}
       .report-head-right{justify-content:flex-end}
@@ -515,96 +468,16 @@
       .meta-grid{grid-template-columns:1fr}
       .cahaya-grid{grid-template-columns:1fr}
     }
-    @media(max-width:500px){
+    @media screen and (max-width:500px){
       .identity-grid{grid-template-columns:1fr}
       .summary-grid{grid-template-columns:1fr}
       .tahfiz-stats{grid-template-columns:repeat(3,1fr)}
       .score-table{font-size:10px}
-      .score-table th:nth-child(5){width:116px}
       .signature-area{grid-template-columns:1fr!important;row-gap:16px!important;column-gap:0!important}
       .signature-item.signature-director{grid-column:auto!important;max-width:none!important;width:100%!important}
     }
-    @media print{
-      @page{size:A4 portrait;margin:7mm 8mm 10mm}
-      html,body{background:#fff!important}
-      body{font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .app-shell{padding:0!important;margin:0!important;max-width:none!important}
-      .report-paper{max-width:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
-      .report-paper::before{background-size:170px 118px;opacity:.68}
-      .report-head{
-        grid-template-columns:170px 1fr!important;
-        min-height:76px!important;
-        padding:10px 12px!important;
-        margin:0 0 8px!important;
-        border-radius:12px!important;
-        box-shadow:none!important;
-        break-inside:avoid;
-      }
-      .logo-wrap{width:155px!important;min-height:54px!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-      .logo-wrap img{max-width:150px!important;max-height:46px!important}
-      .report-title-main{font-size:16pt!important;letter-spacing:.35px!important;color:#16345f!important}
-      .report-title-main::after{font-size:6.8pt!important;margin-top:4px!important;letter-spacing:1px!important;color:#6b7c96!important}
-      .identity-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:0 0 8px!important;border-radius:10px!important}
-      .identity-item{min-height:40px!important;padding:6px 7px!important;gap:2px!important}
-      .identity-key{font-size:6.9pt!important}
-      .identity-item strong{font-size:8.6pt!important}
-      .section-title{margin:9px 0 2px!important;font-size:10.5pt!important}
-      .section-title::before{width:5px!important;height:15px!important}
-      .section-caption{margin:0 0 5px 13px!important;font-size:7.5pt!important}
-      .summary-grid{grid-template-columns:1.65fr 1fr 1fr!important;gap:5px!important;margin-bottom:5px!important}
-      .summary-card{min-height:48px!important;padding:6px 7px!important;border-radius:10px!important}
-      .summary-card span{font-size:6.8pt!important;margin-bottom:3px!important}
-      .summary-card strong{font-size:13pt!important}
-      .decision-card .decision-badge{font-size:8.5pt!important}
-      .decision-card .decision-note{font-size:6.8pt!important;margin-top:2px!important;line-height:1.2!important}
-      .meta-grid{grid-template-columns:1fr!important;gap:5px!important;margin-bottom:6px!important}
-      .premium-box{padding:8px 9px!important;border-radius:12px!important}
-      .premium-box-title{margin-bottom:4px!important}
-      .premium-box-title h3{font-size:8.5pt!important}
-      .premium-badge{font-size:6.3pt!important;padding:2px 5px!important}
-      .tahfiz-stats{gap:5px!important}
-      .tahfiz-stat{padding:6px 5px!important;border-radius:10px!important}
-      .tahfiz-stat .label{font-size:7.2pt!important;margin-bottom:2px!important}
-      .tahfiz-stat .value{font-size:13.2pt!important}
-      .tahfiz-note{font-size:7pt!important;margin-top:4px!important;line-height:1.28!important}
-      .ranking-single{gap:7px!important;padding:3px 0 0!important}
-      .ranking-number{min-width:39px!important;height:39px!important;border-radius:11px!important;font-size:16pt!important}
-      .ranking-detail strong{font-size:7.8pt!important}
-      .ranking-detail span{font-size:6.7pt!important}
-      .score-table{font-size:7.7pt!important;border-radius:10px!important;break-inside:avoid}
-      .score-table th,.score-table td{padding:4px 4px!important}
-      .score-table th{font-size:6.4pt!important}
-      .score-table th:nth-child(1){width:30px!important}
-      .score-table th:nth-child(3){width:48px!important}
-      .score-table th:nth-child(4){width:79px!important}
-      .score-table th:nth-child(5){width:105px!important}
-      .report-note{font-size:6.5pt!important;margin-top:3px!important}
-      .cahaya-grid{gap:4px!important}
-      .cahaya-card{padding:5px 6px!important;border-radius:8px!important;break-inside:avoid}
-      .cahaya-card h3{font-size:8.6pt!important;margin-bottom:3px!important}
-      .cahaya-card p{font-size:8.1pt!important;line-height:1.38!important}
-      .followup-box{margin-top:4px!important;padding:5px 6px!important;border-radius:8px!important;break-inside:avoid}
-      .followup-label{font-size:7.6pt!important;margin-bottom:2px!important}
-      .followup-text{font-size:7.8pt!important;line-height:1.34!important}
-      .signature-area{margin-top:12px!important;display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:58px!important;row-gap:20px!important;padding:0 8px!important;font-size:7.5pt!important;break-inside:avoid!important}
-      .signature-item.signature-director{grid-column:1 / span 2!important;max-width:240px!important;justify-self:center!important;width:100%!important}
-      .signature-line{margin-top:28px!important;padding-top:3px!important;font-size:7.5pt!important}
-      .print-date{margin-top:5px!important;font-size:6.5pt!important}
-      #printPageNumbers{display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important}
-    }
 
-    @media print{
-      #reportList{display:block!important}
-      #reportList .report-paper.report-item{
-        page-break-after:always!important;
-        break-after:page!important;
-      }
-      #reportList .report-paper.report-item:last-child{
-        page-break-after:auto!important;
-        break-after:auto!important;
-      }
-    }
-  
+
 
     /* =========================================================
        PENYEMPURNAAN RAPORT — BIRU, KKM, TAHFIZ CAHAYA & TTD
@@ -700,107 +573,12 @@
     .signature-line{display:none!important}
     .tahfiz-note{display:none!important}
 
-    @media print{
-      .summary-after-score{margin-top:6px!important;margin-bottom:5px!important}
-      .ranking-after-score{margin-bottom:6px!important}
-      .tahfiz-cahaya-box{margin-top:5px!important;padding:5px 6px!important;border-radius:8px!important}
-      .tahfiz-cahaya-title{font-size:7.4pt!important;margin-bottom:2px!important}
-      .tahfiz-cahaya-text{font-size:7.7pt!important;line-height:1.34!important}
-      .cahaya-card p{font-size:9.2pt!important;line-height:1.43!important}
-      .followup-text{font-size:8.9pt!important;line-height:1.42!important}
-      .signature-area{margin-top:30px!important;font-size:9.2pt!important}
-      .signature-name{min-height:48px!important;padding:0 5px 3px!important;font-size:9.7pt!important}
-      .signature-role{margin-top:4px!important;font-size:8.3pt!important}
-      #printPageNumbers{display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important}
-      .page-print-number{
-        display:block!important;
-        position:absolute!important;
-        left:0!important;
-        right:0!important;
-        padding-right:4px!important;
-        text-align:right!important;
-        color:#475569!important;
-        font-size:7.5pt!important;
-        line-height:1!important;
-      }
-    }
 
 
     /* =========================================================
        OPTIMASI CETAK — PROPORSI ISI LEBIH PENUH 2 HALAMAN
        ========================================================= */
-    @media print{
-      @page{size:A4 portrait;margin:7mm 8mm 10mm}
 
-      /* Memperbesar seluruh komponen isi agar halaman kedua tidak terlalu kosong. */
-      .report-head{
-        min-height:84px!important;
-        padding:12px 14px!important;
-        margin:0 0 10px!important;
-      }
-      .logo-wrap{width:162px!important;min-height:58px!important}
-      .logo-wrap img{max-width:156px!important;max-height:50px!important}
-      .report-title-main{font-size:17.5pt!important}
-      .report-title-main::after{font-size:7.4pt!important;margin-top:5px!important}
-
-      .identity-grid{margin:0 0 10px!important;border-radius:11px!important}
-      .identity-item{min-height:45px!important;padding:7px 8px!important;gap:3px!important}
-      .identity-key{font-size:7.4pt!important}
-      .identity-item strong{font-size:9.5pt!important;line-height:1.24!important}
-
-      .section-title{margin:11px 0 4px!important;font-size:11.6pt!important}
-      .section-title::before{width:6px!important;height:17px!important}
-      .section-caption{margin:0 0 6px 13px!important;font-size:8.1pt!important;line-height:1.35!important}
-
-      .score-table{font-size:8.7pt!important;border-radius:11px!important}
-      .score-table th,.score-table td{padding:5px 5px!important}
-      .score-table th{font-size:7.2pt!important}
-      .score-table th:nth-child(1){width:32px!important}
-      .score-table th:nth-child(3){width:52px!important}
-      .score-table th:nth-child(4){width:84px!important}
-      .score-table th:nth-child(5){width:112px!important}
-
-      .summary-after-score{margin-top:8px!important;margin-bottom:7px!important}
-      .summary-card{min-height:56px!important;padding:8px 9px!important;border-radius:12px!important}
-      .summary-card span{font-size:7.4pt!important;margin-bottom:4px!important}
-      .summary-card strong{font-size:14.5pt!important}
-      .decision-card .decision-badge{font-size:9.4pt!important}
-      .decision-card .decision-note{font-size:7.5pt!important;line-height:1.28!important}
-
-      .meta-grid{gap:7px!important;margin-bottom:8px!important}
-      .premium-box{padding:9px 10px!important;border-radius:13px!important}
-      .premium-box-title{margin-bottom:6px!important}
-      .premium-box-title h3{font-size:9.4pt!important}
-      .premium-badge{font-size:6.8pt!important;padding:3px 6px!important}
-      .tahfiz-stats{gap:6px!important}
-      .tahfiz-stat{padding:7px 6px!important;border-radius:11px!important}
-      .tahfiz-stat .label{font-size:7.8pt!important;margin-bottom:3px!important}
-      .tahfiz-stat .value{font-size:14.5pt!important}
-      .tahfiz-cahaya-box{margin-top:6px!important;padding:7px 8px!important;border-radius:10px!important}
-      .tahfiz-cahaya-title{font-size:8pt!important;margin-bottom:3px!important}
-      .tahfiz-cahaya-text{font-size:8.5pt!important;line-height:1.4!important}
-
-      .ranking-after-score{margin-bottom:8px!important}
-      .ranking-single{gap:9px!important;padding:4px 0 0!important}
-      .ranking-number{min-width:44px!important;height:44px!important;border-radius:12px!important;font-size:18pt!important}
-      .ranking-detail strong{font-size:8.8pt!important}
-      .ranking-detail span{font-size:7.5pt!important}
-
-      .cahaya-grid{gap:6px!important}
-      .cahaya-card{padding:7px 8px!important;border-radius:10px!important}
-      .cahaya-card h3{font-size:9.8pt!important;margin-bottom:4px!important}
-      .cahaya-card p{font-size:10.8pt!important;line-height:1.5!important}
-
-      .followup-box{margin-top:7px!important;padding:8px 9px!important;border-radius:10px!important}
-      .followup-label{font-size:9pt!important;margin-bottom:4px!important}
-      .followup-text{font-size:10.4pt!important;line-height:1.5!important}
-
-      .signature-area{margin-top:42px!important;font-size:10pt!important;column-gap:64px!important;row-gap:25px!important}
-      .signature-name{min-height:58px!important;padding:0 6px 4px!important;font-size:10.8pt!important}
-      .signature-role{margin-top:5px!important;font-size:9.1pt!important}
-      .print-date{margin-top:8px!important;font-size:7.2pt!important}
-      .page-print-number{font-size:8pt!important}
-    }
 
 </style>
 
@@ -869,7 +647,7 @@
       background: #fff !important;
       box-shadow: 0 14px 34px rgba(40,120,255,.14) !important;
     }
-    @media(max-width:800px){.app-shell{padding:9px!important}.panel.filter-panel{padding:18px 13px!important;border-radius:18px!important}}
+    @media screen and (max-width:800px){.app-shell{padding:9px!important}.panel.filter-panel{padding:18px 13px!important;border-radius:18px!important}}
   }
 </style>
 
@@ -878,6 +656,20 @@
   <link rel="stylesheet" href="../css/cahaya-unified-v24.css?v=37" />
 
   <link rel="stylesheet" href="../css/cahaya-signature-v87.css?v=87" />
+<style>
+  @media print {
+    @page {size:A4 portrait;margin:8mm}
+    html,body {margin:0!important;padding:0!important;background:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    body {font-family:"Nunito","Poppins",Arial,sans-serif!important;color:#31415f!important}
+    .screen-only,#loadingOverlay {display:none!important}
+    .app-shell,#reportList {display:block!important;padding:0!important;margin:0!important;max-width:none!important}
+    #reportList .report-paper {width:980px!important;zoom:.745;box-shadow:none;overflow:visible}
+    .score-wrap,.score-table {overflow:visible}
+    .report-head,.identity-grid,.summary-grid,.meta-grid,.cahaya-card,.followup-box,.signature-area,#rTahfizSection,tr {break-inside:avoid}
+    .section-title,.section-caption,.signature-area {break-after:avoid}
+    thead {display:table-header-group}
+  }
+</style>
 </head>
 <body>
 
@@ -892,36 +684,32 @@
       <div class="field">
         <label>Semester</label>
         <select id="semester">
-          <option value="Genap" selected>Genap</option>
+          <option value="Ganjil">Ganjil</option>
+          <option value="Genap">Genap</option>
         </select>
       </div>
       <div class="field">
-        <label>Kategori Halqah</label>
-        <select id="kategoriHalqah">
-          <option value="">Semua Kategori</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Kelas / Kelompok</label>
+        <label>Kelas</label>
         <select id="kelasKelompok">
-          <option value="">Semua Kelas / Kelompok</option>
+          <option value="">Semua Kelas</option>
         </select>
       </div>
-      <div class="field" style="grid-column:span 2">
+      <div class="field">
         <label>Nama Santri</label>
         <select id="namaSantri">
           <option value="">-- Pilih Santri --</option>
-          <option value="__SEMUA_SANTRI__">Semua Santri (Kelas / Filter Terpilih)</option>
+          <option value="__SEMUA_SANTRI__">Semua Santri</option>
         </select>
       </div>
     </div>
 
     <div class="button-row">
       <button class="btn btn-primary" id="btnTampilkan">TAMPILKAN E-RAPORT</button>
-      <button class="btn btn-print" id="btnCetak" disabled>CETAK RAPORT TAMPIL</button>
+      <button class="btn btn-print" id="btnCetak" disabled>UNDUH PDF</button>
+      <button class="btn btn-outline" id="btnPrint" disabled>CETAK</button>
       <button class="btn btn-outline" id="btnMuatUlang">MUAT ULANG DATA</button>
     </div>
-    <p class="helper">Pilih <strong>Semua Santri (Kelas / Filter Terpilih)</strong> untuk menampilkan serta mencetak raport seluruh santri berdasarkan kategori, kelas, tahun akademik, dan semester yang dipilih. Nilai akademik diambil dari data UAS dengan <strong>Tanggal Ujian/Input 26 Juni–02 Juli</strong> sesuai tahun akademik yang dipilih. Tahfiz dihitung dari seluruh setoran sejak awal hingga 02 Juli. Asesmen dibaca dari asesmen akhir semester yang tersimpan. Perubahan nilai di Firebase akan memperbarui e-Raport secara otomatis. Nilai Tahsin/Tahfiz hanya tampil jika penempatan program santri pada periode tersebut terverifikasi.</p>
+    <p class="helper">Pilih tahun akademik, semester, dan kelas. Pilih satu nama atau Semua Santri untuk melihat dan mencetak rapor. Tanda garis (–) berarti komponen tidak digunakan atau belum diisi. Rata-rata hanya menghitung nilai akhir yang lengkap.</p>
     <div class="sync-status is-syncing" id="syncStatus">Menghubungkan sinkronisasi nilai dengan Firebase...</div>
   </section>
 
@@ -953,18 +741,29 @@
 
       <h2 class="section-title">A. Rekap Nilai Ujian Akhir Semester</h2>
 
-      <table class="score-table">
-        <thead>
-          <tr>
-            <th style="width:40px">No.</th>
-            <th>Mata Pelajaran</th>
-            <th style="width:70px">Nilai</th>
-            <th style="width:108px">Keterangan</th>
-            <th style="width:150px">Guru / Penguji</th>
-          </tr>
-        </thead>
-        <tbody id="rNilaiBody"></tbody>
-      </table>
+      <div class="score-wrap" data-cahaya-no-stack tabindex="0" role="region" aria-label="Rincian nilai ujian">
+        <table class="score-table" data-ui-table="true">
+          <colgroup>
+            <col style="width:4%"><col style="width:19%">
+            <col style="width:7%"><col style="width:8%"><col style="width:8%"><col style="width:8%">
+            <col style="width:8%"><col style="width:20%"><col style="width:18%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">No.</th>
+              <th scope="col">Mapel</th>
+              <th scope="col">Lisan</th>
+              <th scope="col">Tulisan</th>
+              <th scope="col">Tashnif</th>
+              <th scope="col">Praktek</th>
+              <th scope="col">Nilai Akhir</th>
+              <th scope="col">Keterangan</th>
+              <th scope="col">Guru / Penguji</th>
+            </tr>
+          </thead>
+          <tbody id="rNilaiBody"></tbody>
+        </table>
+      </div>
 
       <div class="summary-grid summary-after-score">
         <div class="summary-card decision-card decision-undetermined" id="rKeputusanCard">
@@ -993,7 +792,7 @@
 
       <section id="rTahfizSection">
         <h2 class="section-title">B. Ringkasan Hafalan Al-Qur'an</h2>
-        
+
         <div class="premium-box tahfiz-box" id="rTahfizBox">
           <div class="premium-box-title">
             <h3>Rekap Tahfiz</h3>
@@ -1050,7 +849,6 @@
         </div>
       </div>
       <div class="print-date" id="rTanggalCetak"></div>
-      <div id="printPageNumbers"></div>
     </article>
     </template>
   </section>
@@ -1058,13 +856,22 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getDatabase, ref, get, push, update, query, orderByChild, startAt, endAt, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+  import { getDatabase, ref, get, push, update, query, orderByChild, equalTo, startAt, endAt, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
   const firebaseConfig = window.CAHAYA_CONFIG.firebase;
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const NILAI_PATH = "cahaya_app/nilai_ujian_bulanan";
+  function arsipGenap() {
+    return el("tahunAkademik").value === "2025/2026" && el("semester").value === "Genap";
+  }
+
+  function bacaSumberNilai() {
+    return get(arsipGenap()
+      ? query(ref(db, "cahaya_app/nilai_ujian_bulanan"), orderByChild("tanggal_ujian"), limitToLast(2500))
+      : query(ref(db, "cahaya_app/nilai_ujian"), orderByChild("tahun_akademik"), equalTo(el("tahunAkademik").value)));
+  }
+  let versiPeriode = 0;
 
   let masterAkademik = {};
   let quranAssignments = {};
@@ -1100,7 +907,7 @@
     { nama: "Al-Mujadilah", ayat: 22, pages: 3 }, { nama: "Al-Hasyr", ayat: 24, pages: 3 }, { nama: "Al-Mumtahanah", ayat: 13, pages: 3 },
     { nama: "As-Saff", ayat: 14, pages: 2 }, { nama: "Al-Jumu'ah", ayat: 11, pages: 2 }, { nama: "Al-Munafiqun", ayat: 11, pages: 2 },
     { nama: "At-Tagabun", ayat: 18, pages: 2 }, { nama: "At-Talaq", ayat: 12, pages: 2 }, { nama: "At-Tahrim", ayat: 12, pages: 2 },
-    // Juz 29 
+    // Juz 29
     { nama: "Al-Mulk", ayat: 30, pages: 2.5 }, { nama: "Al-Qalam", ayat: 52, pages: 2 }, { nama: "Al-Haqqah", ayat: 52, pages: 2 },
     { nama: "Al-Ma'arij", ayat: 44, pages: 2 }, { nama: "Nuh", ayat: 28, pages: 1.5 }, { nama: "Al-Jinn", ayat: 28, pages: 2 },
     { nama: "Al-Muzzammil", ayat: 20, pages: 1.5 }, { nama: "Al-Muddassir", ayat: 56, pages: 2 }, { nama: "Al-Qiyamah", ayat: 40, pages: 1 },
@@ -1306,17 +1113,23 @@
   }
 
   function nilaiMasukRentangUas(item) {
+    if (!arsipGenap()) {
+      const kelas = el("kelasKelompok").value;
+      return tahunCocok(item.tahun_akademik, el("tahunAkademik").value)
+        && normal(item.jenis_ujian) === "semester"
+        && semesterCocok(item.semester || item.periode_ujian, el("semester").value)
+        && (!kelas || normal(item.kelas || item.kelas_kelompok) === normal(kelas));
+    }
     const { mulai, selesai } = rentangInputUas();
     return semuaTanggalUasKandidat(item).some(tanggal => tanggal >= mulai && tanggal <= selesai);
   }
 
   function getNilaiRaport() {
-    // Tidak memakai tahun_akademik/semester sebagai filter data. Keduanya sering
-    // otomatis berubah ketika input dilakukan di masa transisi tahun ajaran.
-    // Patokan tunggal adalah tanggal entri UAS yang telah ditetapkan.
     return semuaNilai.filter(nilaiMasukRentangUas)
       .filter(item => !isNilaiOtomatis(item))
-      .filter(item => Number.isFinite(bacaNilaiAkhir(item)))
+      .filter(item => Number.isFinite(bacaNilaiAkhir(item)) ||
+        [item.nilai_syafawi,item.nilai_tahriri,item.nilai_tashnif,item.nilai_tathbiqi]
+          .some(v => v != null && String(v).trim() && Number.isFinite(Number(v))))
       .filter(item => CahayaStudentProgramApplicability.applicable(
         item.nama_santri || item.namaSantri || '', item,
         CahayaStudentProgramApplicability.date(item.programPeriodDate || item.tanggal_ujian || item.tanggal || item.timestamp),
@@ -1444,7 +1257,6 @@
     if (el("reportArea")?.style.display === "block") {
       daftarRaportTampil.forEach(({ nama, paper }) => {
         isiRaportKeElemen(paper, nama);
-        siapkanNomorHalamanCetak(paper);
       });
     }
 
@@ -1458,7 +1270,9 @@
 
   async function tarikNilaiTerbaruDariPusat() {
     try {
-      const snapshot = await get(query(ref(db, NILAI_PATH), orderByChild("tanggal_ujian"), limitToLast(2500)));
+      const versi = versiPeriode;
+      const snapshot = await bacaSumberNilai();
+      if (versi !== versiPeriode) return;
       semuaNilai = Object.entries(snapshot.val() || {}).map(([id, value]) => ({ id, ...value }));
       jadwalkanPerbaruiRaportNilai();
     } catch (error) {
@@ -1510,104 +1324,57 @@
   }
 
   function semesterCocok(recordSemester, chosenSemester) {
-    return !chosenSemester || normal(recordSemester) === normal(chosenSemester);
+    const kode = normal(recordSemester);
+    const alias = chosenSemester === "Ganjil" ? ["ganjil","semester 1","1"] : ["genap","semester 2","2"];
+    return alias.includes(kode);
   }
 
   function isiPilihanTahun() {
-    const daftar = new Set([getTahunSaatIni()]);
-    semuaNilai.forEach(n => { if (n.tahun_akademik) daftar.add(n.tahun_akademik); });
-    semuaAsesmen.forEach(a => { if (a?.periode?.tahunPelajaran) daftar.add(a.periode.tahunPelajaran); });
-
-    daftar.add("2025/2026");
-    const sorted = [...daftar].sort((a, b) => b.localeCompare(a, "id", { numeric:true }));
-    // Tahun ini adalah label raport, bukan lagi penyaring data nilai UAS.
-    setOptions(el("tahunAkademik"), sorted, "Semua Tahun Akademik", "2025/2026");
+    const tahun = el("tahunAkademik");
+    const pilihan = tahun.value || getTahunSaatIni();
+    const daftar = new Set([pilihan, getTahunSaatIni(), "2025/2026", "2026/2027"]);
+    semuaAsesmen.forEach(a => {
+      const t = a?.periode?.tahunPelajaran;
+      if (/^\d{4}\/\d{4}$/.test(t)) daftar.add(t);
+    });
+    tahun.innerHTML = [...daftar].sort().reverse().map(t => `<option>${escapeHtml(t)}</option>`).join("");
+    tahun.value = pilihan;
   }
 
   function perbaruiAuditNilai() {
     const audit = el("dataAudit");
-    if (!audit) return;
-    const totalSumber = semuaNilai.length;
-    const totalUas = getNilaiRaport().length;
-    const tanggalTertulis = getLabelRentangUas();
-    audit.innerHTML = `<strong>Audit data nilai:</strong> ${totalUas} entri UAS terbaca dari ${totalSumber} entri Firebase. Patokan: tanggal ${tanggalTertulis}; seluruh kategori digabungkan saat raport ditampilkan.`;
+    if (audit) audit.textContent = getNilaiRaport().length + " nilai UAS tersedia.";
   }
 
-  function isiPilihanKategori() {
-    const kategoriMaster = Object.keys(masterAkademik.halqah || {});
-    const kategoriDariNilai = getNilaiRaport().map(n => n.kategori_halqah);
-    const selected = el("kategoriHalqah").value;
-    setOptions(el("kategoriHalqah"), [...kategoriMaster, ...kategoriDariNilai], "Semua Kategori", selected);
+  function daftarKelas() {
+    const kelas = {};
+    const sumber = arsipGenap()
+      ? masterAkademik.halqah?.["Halqah Ilmiyah"] || masterAkademik.halqah?.["Halqah Ilmiyyah"]
+      : masterAkademik.kelas;
+    for (const [label, peserta] of Object.entries(sumber || {})) {
+      kelas[label] = Object.values(peserta || {}).map(p => typeof p === "string" ? p :
+        p?.namaSantri || p?.nama_santri || p?.nama || p?.name).filter(Boolean);
+    }
+    if (!Object.keys(kelas).length) {
+      for (const n of semuaNilai.filter(nilaiMasukRentangUas)) {
+        const label = n.kelas || n.kelas_kelompok;
+        if (label && n.nama_santri) (kelas[label] ||= []).push(n.nama_santri);
+      }
+    }
+    return kelas;
   }
 
   function isiPilihanKelas() {
-    const kategori = el("kategoriHalqah").value;
-    const current = el("kelasKelompok").value;
-    let kelas = [];
-
-    if (kategori && masterAkademik?.halqah?.[kategori]) {
-      kelas.push(...Object.keys(masterAkademik.halqah[kategori]));
-    }
-
-    const tahun = el("tahunAkademik").value;
-    kelas.push(...getNilaiRaport()
-      .filter(n => tahunCocok(n.tahun_akademik, tahun))
-      .filter(n => !kategori || n.kategori_halqah === kategori)
-      .map(n => n.kelas_kelompok)
-    );
-
-    setOptions(el("kelasKelompok"), kelas.sort((a,b) => String(a).localeCompare(String(b), "id")), "Semua Kelas / Kelompok", current);
+    const field = el("kelasKelompok"), current = field.value;
+    field.value = "";
+    setOptions(field, Object.keys(daftarKelas()).sort((a,b)=>a.localeCompare(b,"id",{numeric:true})), "Semua Kelas", current);
   }
 
   function getNamaTersedia() {
-    const tahun = el("tahunAkademik").value;
-    const semester = el("semester").value;
-    const kategori = el("kategoriHalqah").value;
     const kelas = el("kelasKelompok").value;
-    const adaFilterKelasAtauKategori = Boolean(kategori || kelas);
-
-    // Gunakan Map agar nama yang sama dari sumber berbeda tidak terduplikasi,
-    // tetapi pencocokan tetap toleran terhadap spasi/apostrof/huruf besar-kecil.
-    const namaTerpilih = new Map();
-    const tambahNama = (nama) => {
-      const namaAsli = String(nama || "").trim();
-      const kunci = normalNama(namaAsli);
-      if (namaAsli && kunci && !namaTerpilih.has(kunci)) namaTerpilih.set(kunci, namaAsli);
-    };
-
-    // 1) Ambil daftar anggota dari Master Akademik sesuai kategori DAN/ATAU kelas yang dipilih.
-    //    Bila kategori kosong tetapi kelas sudah dipilih, semua kategori yang memiliki nama kelas itu diperiksa.
-    Object.entries(masterAkademik?.halqah || {}).forEach(([namaKategori, daftarKelas]) => {
-      if (kategori && normal(namaKategori) !== normal(kategori)) return;
-
-      Object.entries(daftarKelas || {}).forEach(([namaKelas, daftarSantri]) => {
-        if (kelas && normal(namaKelas) !== normal(kelas)) return;
-        if (Array.isArray(daftarSantri)) daftarSantri.forEach(tambahNama);
-      });
-    });
-
-    // 2) Tambahkan nama yang ditemukan pada data nilai UAS sesuai filter kategori/kelas.
-    getNilaiRaport()
-      .filter(n => !kategori || normal(n.kategori_halqah) === normal(kategori))
-      .filter(n => !kelas || normal(n.kelas_kelompok) === normal(kelas))
-      .forEach(n => tambahNama(n.nama_santri));
-
-    // 3) Data asesmen memang tidak menyimpan kelas. Karena itu, ketika kategori atau kelas
-    //    sudah dipilih, asesmen hanya boleh menambahkan nama yang telah terbukti menjadi anggota
-    //    kelas/filter tersebut dari Master Akademik atau data nilai. Ini mencegah seluruh santri
-    //    ikut muncul hanya karena mereka mempunyai data asesmen.
-    semuaAsesmen
-      .filter(a => tahunCocok(a?.periode?.tahunPelajaran, tahun))
-      .filter(a => semesterCocok(a?.periode?.semester, semester))
-      .forEach(a => {
-        const namaAsesmen = a?.namaSantri;
-        const kunci = normalNama(namaAsesmen);
-        if (!namaAsesmen) return;
-        if (!adaFilterKelasAtauKategori || namaTerpilih.has(kunci)) tambahNama(namaAsesmen);
-      });
-
-    return [...namaTerpilih.values()]
-      .sort((a,b) => String(a).localeCompare(String(b), "id"));
+    const semua = daftarKelas();
+    const daftar = kelas ? semua[kelas] || [] : Object.values(semua).flat();
+    return [...new Map(daftar.map(n => [normalNama(n),n])).values()].sort((a,b)=>a.localeCompare(b,"id"));
   }
 
   const SEMUA_SANTRI_VALUE = "__SEMUA_SANTRI__";
@@ -1619,7 +1386,7 @@
 
     select.innerHTML = `
       <option value="">-- Pilih Santri --</option>
-      <option value="${SEMUA_SANTRI_VALUE}">Semua Santri (Kelas / Filter Terpilih)</option>
+      <option value="${SEMUA_SANTRI_VALUE}">Semua Santri</option>
       ${daftarNama.map(nama => `<option value="${escapeAttr(nama)}">${escapeHtml(nama)}</option>`).join("")}
     `;
 
@@ -1637,23 +1404,8 @@
   }
 
   function cariKelasIlmiyah(namaSantri) {
-    const kandidatKategori = ["Halqah Ilmiyah", "Halqah Ilmiyyah"];
-    for (const kategori of kandidatKategori) {
-      const kelompok = masterAkademik?.halqah?.[kategori] || {};
-      for (const [kelas, daftarSantri] of Object.entries(kelompok)) {
-        if (Array.isArray(daftarSantri) && daftarSantri.some(item => namaSama(item, namaSantri))) {
-          return kelas;
-        }
-      }
-    }
-
-    const dataIlmiyah = getNilaiRaport()
-      .filter(n => namaSama(n.nama_santri, namaSantri))
-      .filter(n => ["halqah ilmiyah", "halqah ilmiyyah"].includes(normal(n.kategori_halqah)))
-      .map(n => n.kelas_kelompok)
-      .filter(Boolean);
-
-    return dataIlmiyah[0] || "-";
+    return el("kelasKelompok").value || Object.entries(daftarKelas())
+      .find(([,nama])=>nama.some(n=>namaSama(n,namaSantri)))?.[0] || "-";
   }
 
   /*
@@ -1700,6 +1452,7 @@
   function nilaiTampilKeputusanRapat(namaSantri, nilaiAsli) {
     const angka = Number(nilaiAsli);
     if (!Number.isFinite(angka)) return 0;
+    if (!arsipGenap()) return angka;
 
     // Nilai santri yang secara khusus ditetapkan tetap di kelas tidak disesuaikan.
     if (termasukTetapKelasKeputusanRapat(namaSantri)) return angka;
@@ -1715,17 +1468,23 @@
     return ambilRekamanNilaiEfektif(namaSantri)
       .map(item => {
         const nilaiAsli = bacaNilaiAkhir(item);
-        const nilaiKeputusanRapat = nilaiTampilKeputusanRapat(namaSantri, nilaiAsli);
-        const nilai = CahayaAcademicReportScorePolicy.reportScore(item, nilaiKeputusanRapat);
+        // Total parsial di Firebase hanyalah kontribusi komponen yang sudah diisi.
+        const komponen = [item.nilai_syafawi, item.nilai_tahriri, item.nilai_tashnif, item.nilai_tathbiqi]
+          .map(v => v != null && String(v).trim() && Number.isFinite(Number(v)) ? Number(v) : null);
+        const lengkap = Number.isFinite(nilaiAsli) && normal(item.status_input) !== "parsial"
+          && !item.komponen_belum_terisi?.length;
+        const nilai = lengkap ? CahayaAcademicReportScorePolicy.reportScore(item,
+          nilaiTampilKeputusanRapat(namaSantri, nilaiAsli)) : null;
         return {
           mapel: kosong(reportSubject(item), "Mata Pelajaran"),
           nilai,
           nilaiAsli,
-          nilaiDisesuaikan: nilai !== nilaiAsli,
+          nilaiDisesuaikan: lengkap && nilai !== nilaiAsli,
           guru: kosong(item?.guru_penguji, ""),
           is_remedial: item?.is_remedial === true,
           keterangan: String(item?.keterangan || "").trim(),
-          kategori: item?.kategori_halqah || "",
+          kkm: Number(item.kkm || 75),
+          komponen,
           kelas: item?.kelas_kelompok || "",
           id: item?.id || ""
         };
@@ -1818,7 +1577,8 @@
   }
 
   function batasTahfizRaport() {
-    return new Date(2026, 6, 2, 23, 59, 59, 999);
+    const tahun = Number(el("tahunAkademik").value.slice(0,4));
+    return el("semester").value === "Ganjil" ? new Date(tahun,11,31,23,59,59,999) : new Date(tahun+1,6,2,23,59,59,999);
   }
 
   function setoranTahfizMasukRaport(record) {
@@ -1884,16 +1644,11 @@
   }
 
   function ambilAnggotaKelasIlmiyah(kelasNama) {
-    const kandidatKategori = ["Halqah Ilmiyah", "Halqah Ilmiyyah"];
-    for (const kategori of kandidatKategori) {
-      const kelompok = masterAkademik?.halqah?.[kategori] || {};
-      if (Array.isArray(kelompok[kelasNama])) return kelompok[kelasNama];
-    }
-    return [];
+    return daftarKelas()[kelasNama] || [];
   }
 
   function ambilNilaiSantriUntukRanking(namaSantri) {
-    const daftar = ambilNilaiSantri(namaSantri).map(item => Number(item.nilai) || 0);
+    const daftar = ambilNilaiSantri(namaSantri).map(item => item.nilai).filter(Number.isFinite);
     return {
       total: daftar.reduce((a, b) => a + b, 0),
       rata: daftar.length ? daftar.reduce((a, b) => a + b, 0) / daftar.length : 0,
@@ -1936,21 +1691,23 @@
     if (!tbody) return;
 
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px">Belum ditemukan nilai UAS periode 26 Juni–02 Juli 2026 untuk santri ini.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:16px">Belum ada nilai UAS untuk semester ini.</td></tr>`;
       setText(scope, "rRataRata", "-");
       setText(scope, "rKKM", "70");
       return;
     }
 
-    const rata = list.reduce((sum, item) => sum + item.nilai, 0) / list.length;
-    setText(scope, "rRataRata", rata.toFixed(1));
+    const nilaiAkhir = list.map(item => item.nilai).filter(Number.isFinite);
+    const rata = nilaiAkhir.reduce((sum, nilai) => sum + nilai, 0) / nilaiAkhir.length;
+    setText(scope, "rRataRata", nilaiAkhir.length ? rata.toFixed(1) : "–");
     setText(scope, "rKKM", "70");
 
     tbody.innerHTML = list.map((item, index) => `
       <tr>
         <td class="center">${index + 1}</td>
         <td><strong>${escapeHtml(item.mapel)}</strong></td>
-        <td class="center"><strong>${item.nilai.toFixed(1)}</strong></td>
+        ${item.komponen.map(v => `<td class="center">${v ?? "–"}</td>`).join("")}
+        <td class="center"><strong>${Number.isFinite(item.nilai) ? item.nilai.toFixed(1) : "–"}</strong></td>
         <td>${escapeHtml([item.is_remedial?'Telah melakukan Remedial':'',item.keterangan].filter(Boolean).join(' · ')||'-')}</td>
         <td>${escapeHtml(kosong(item.guru))}</td>
       </tr>
@@ -1999,7 +1756,7 @@
     setText(scope, "rEmosional", koreksiNamaNaufal(narasi.emosional, namaSantri));
     setText(scope, "rIntelektual", koreksiNamaNaufal(narasi.intelektual, namaSantri));
     setText(scope, "rFisik", koreksiNamaNaufal(narasi.fisik, namaSantri));
-    const rangkumanWafi = namaSama(namaSantri, "M. ARYA MAHDI WAFI EL-FAUZANI")
+    const rangkumanWafi = arsipGenap() && namaSama(namaSantri, "M. ARYA MAHDI WAFI EL-FAUZANI")
       ? RANGKUMAN_WAFI
       : tindak.rangkumanSemesterIni;
     setText(scope, "rRangkuman", koreksiNamaNaufal(rangkumanWafi, namaSantri));
@@ -2041,6 +1798,11 @@
   }
 
   function tentukanKeputusanKenaikan(list, namaSantri = "") {
+    if (!arsipGenap()) return {
+      status: "Semester " + el("semester").value,
+      note: "Keputusan kenaikan kelas tidak ditampilkan pada rapor ini.",
+      className: "decision-undetermined"
+    };
     // Daftar tetap di kelas mengalahkan kriteria otomatis jumlah remedial.
     if (termasukTetapKelasKeputusanRapat(namaSantri)) {
       return {
@@ -2064,7 +1826,7 @@
     // Nilai 60–69 untuk santri selain daftar tetap di kelas telah ditampilkan
     // sebagai 70. Karena itu hanya nilai asli/tampil di bawah 60 yang membuat
     // status menjadi naik kelas bersyarat.
-    const diBawahEnamPuluh = list.filter(item => Number(item.nilai) < 60);
+    const diBawahEnamPuluh = list.filter(item => Number.isFinite(item.nilai) && item.nilai < 60);
     if (diBawahEnamPuluh.length) {
       return {
         status: "NAIK KELAS BERSYARAT",
@@ -2080,25 +1842,6 @@
     };
   }
 
-  function siapkanNomorHalamanCetak(paper) {
-    const host = paper?.querySelector("#printPageNumbers");
-    if (!paper || !host) return;
-    host.innerHTML = "";
-
-    const pxPerMm = 96 / 25.4;
-    const pageContentHeight = (297 - 17) * pxPerMm;
-    const totalHeight = paper.scrollHeight;
-    const totalPages = Math.max(1, Math.ceil(totalHeight / pageContentHeight));
-
-    for (let i = 1; i <= totalPages; i++) {
-      const node = document.createElement("div");
-      node.className = "page-print-number";
-      node.textContent = `Halaman ${i} / ${totalPages}`;
-      node.style.top = `${(i * pageContentHeight) - 22}px`;
-      host.appendChild(node);
-    }
-  }
-
   function isiRaportKeElemen(paper, nama) {
     const daftarNilai = ambilNilaiSantri(nama);
     const asesmen = ambilAsesmenSantri(nama);
@@ -2109,11 +1852,12 @@
 
     setText(paper, "rNama", nama);
     setText(paper, "rTahun", el("tahunAkademik").value || "-");
-    setText(paper, "rSemester", "Genap");
+    setText(paper, "rSemester", el("semester").value);
     setText(paper, "rKelas", kelasIlmiyah);
     setText(paper, "rNaqibRole", isKelasPutri(kelasIlmiyah) ? "Naqibah" : "Naqib");
 
     tampilkanNilai(paper, daftarNilai);
+    if (!arsipGenap()) setText(paper, "rKKM", [...new Set(daftarNilai.map(n=>n.kkm))].join(" / ") || "–");
     tampilkanTahfiz(paper, dataTahfiz);
     tampilkanPeringkat(paper, dataRanking);
     tampilkanAsesmen(paper, asesmen, nama);
@@ -2159,7 +1903,7 @@
 
     sedangRenderRaport = true;
     el("btnTampilkan").disabled = true;
-    el("btnCetak").disabled = true;
+    el("btnPrint").disabled = el("btnCetak").disabled = true;
     el("loadingOverlay").style.display = "flex";
     el("loadingOverlay").querySelector(".loader-box").textContent =
       `Menyiapkan e-Raport 0 dari ${daftarNama.length} santri...`;
@@ -2185,9 +1929,8 @@
         }
       }
 
-      daftarRaportTampil.forEach(({ paper }) => siapkanNomorHalamanCetak(paper));
       el("placeholderArea").style.display = "none";
-      el("btnCetak").disabled = daftarRaportTampil.length === 0;
+      el("btnPrint").disabled = el("btnCetak").disabled = daftarRaportTampil.length === 0;
       window.scrollTo({ top: el("reportArea").offsetTop - 10, behavior: "smooth" });
     } catch (error) {
       console.error(error);
@@ -2199,12 +1942,12 @@
     }
   }
 
-  async function muatTahfizLatar() {
+  async function muatTahfizLatar(versi) {
     try {
       const tahunValue = String(el("tahunAkademik")?.value || "2025/2026");
       const tahunAwal = Number((tahunValue.match(/\d{4}/) || ["2025"])[0]);
       const mulai = `${tahunAwal}-07-01`;
-      const selesai = `${tahunAwal + 1}-07-02`;
+      const selesai = el("semester").value === "Ganjil" ? `${tahunAwal}-12-31` : `${tahunAwal + 1}-07-02`;
       const snapshot = await get(query(
         ref(db, "cahaya_app/setoran_tahfiz"),
         orderByChild("tanggal"),
@@ -2212,90 +1955,117 @@
         endAt(selesai),
         limitToLast(2500)
       ));
+      if (versi !== versiPeriode) return;
       semuaTahfiz = Object.entries(snapshot.val() || {}).map(([id, value]) => ({ id, ...value }));
 
       // Perbarui ringkasan tahfiz seluruh raport yang sedang ditampilkan.
       daftarRaportTampil.forEach(({ nama, paper }) => {
         tampilkanTahfiz(paper, ambilDataTahfizSantri(nama));
-        siapkanNomorHalamanCetak(paper);
       });
     } catch (error) {
+      if (versi !== versiPeriode) return;
       console.warn("Data tahfiz belum dapat dimuat:", error);
       semuaTahfiz = [];
     }
   }
 
+  function tutupRaport() {
+    daftarRaportTampil = [];
+    el("reportList").replaceChildren();
+    el("reportArea").style.display = "none";
+    el("btnPrint").disabled = el("btnCetak").disabled = true;
+    el("placeholderArea").style.display = "block";
+    el("placeholderArea").textContent = "Pilih santri lalu tekan Tampilkan e-Raport.";
+  }
+
   async function muatData() {
+    const versi = ++versiPeriode;
+    tutupRaport();
+    el("btnTampilkan").disabled = true;
     el("loadingOverlay").style.display = "flex";
+    el("loadingOverlay").querySelector(".loader-box").textContent = "Memuat data e-Raport…";
+    semuaTahfiz = [];
+    semuaNilai = [];
     try {
-      // Hanya data inti yang memengaruhi pembukaan halaman dimuat di tahap awal.
       const [masterSnap, nilaiSnap, asesmenSnap, programSnap] = await Promise.all([
         get(ref(db, "cahaya_app/master_akademik")),
-        get(query(ref(db, NILAI_PATH), orderByChild("tanggal_ujian"), limitToLast(2500))),
+        bacaSumberNilai(),
         get(ref(db, "cahaya_app/asesmen_akhir_semester")),
         get(ref(db, "cahaya_app/program_quran_santri"))
       ]);
-
+      if (versi !== versiPeriode) return;
       masterAkademik = masterSnap.val() || {};
       semuaNilai = Object.entries(nilaiSnap.val() || {}).map(([id, value]) => ({ id, ...value }));
       quranAssignments = programSnap.val() || {};
       semuaAsesmen = Object.entries(asesmenSnap.val() || {}).map(([id, value]) => ({ id, ...value }));
-
       isiPilihanTahun();
-      el("semester").value = "Genap";
-      isiPilihanKategori();
       isiPilihanKelas();
       isiPilihanSantri();
       perbaruiAuditNilai();
-
-      daftarRaportTampil = [];
-      el("reportList").innerHTML = "";
-      el("reportArea").style.display = "none";
-      el("btnCetak").disabled = true;
-
-      const jumlahNilaiRaport = getNilaiRaport().length;
-      if (!jumlahNilaiRaport) {
-        el("placeholderArea").innerHTML = "Belum ada data <strong>nilai UAS periode 26 Juni–02 Juli 2026</strong> pada database. Asesmen akhir semester tetap dapat dilihat bila tersedia.";
-      }
-    } catch (error) {
-      console.error(error);
-      alert("Gagal memuat data e-Raport: " + error.message);
-      el("placeholderArea").innerHTML = "Terjadi kendala saat mengambil data dari Firebase. Periksa koneksi dan aturan akses database.";
-    } finally {
-      // Overlay selalu dilepas agar halaman tetap dapat dipakai meski data tambahan belum siap.
-      el("loadingOverlay").style.display = "none";
-      muatTahfizLatar();
+      await muatTahfizLatar(versi);
+      if (versi !== versiPeriode) return;
+      el("btnTampilkan").disabled = false;
+      perbaruiStatusSinkron("Data " + el("semester").value + " " + el("tahunAkademik").value + " dimuat pukul " + waktuSinkronSekarang());
       mulaiPantauNilaiRealtime();
+    } catch (error) {
+      if (versi !== versiPeriode) return;
+      console.error(error);
+      el("placeholderArea").textContent = "Gagal memuat rapor. Periksa koneksi dan muat ulang data.";
+      perbaruiStatusSinkron("Data belum tersedia.", "error");
+    } finally {
+      if (versi === versiPeriode) el("loadingOverlay").style.display = "none";
     }
   }
 
-  el("tahunAkademik").addEventListener("change", () => {
-    isiPilihanKelas();
-    isiPilihanSantri();
-    perbaruiAuditNilai();
-  });
-  el("semester").addEventListener("change", () => {
-    isiPilihanSantri();
-    perbaruiAuditNilai();
-  });
-  el("kategoriHalqah").addEventListener("change", () => {
-    isiPilihanKelas();
-    isiPilihanSantri();
-    perbaruiAuditNilai();
-  });
+  isiPilihanTahun();
+
+  el("tahunAkademik").addEventListener("change", muatData);
+  el("semester").addEventListener("change", muatData);
   el("kelasKelompok").addEventListener("change", () => {
+    tutupRaport();
     isiPilihanSantri();
     perbaruiAuditNilai();
   });
+  el("namaSantri").addEventListener("change", tutupRaport);
   el("btnTampilkan").addEventListener("click", tampilkanRaport);
-  el("btnCetak").addEventListener("click", () => window.print());
   el("btnMuatUlang").addEventListener("click", muatData);
+
+  function namaDokumen() {
+    const nama = daftarRaportTampil.length === 1 ? daftarRaportTampil[0].nama
+      : el("kelasKelompok").value || "Semua Santri";
+    return [nama, "Raport", el("semester").value, el("tahunAkademik").value]
+      .map(v => v.trim().replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-")).join("_");
+  }
+
+  let judulCetak;
   window.addEventListener("beforeprint", () => {
-    daftarRaportTampil.forEach(({ paper }) => siapkanNomorHalamanCetak(paper));
+    if (!daftarRaportTampil.length || judulCetak) return;
+    judulCetak = [document, window.top.document].map(doc => [doc, doc.title]);
+    for (const [doc] of judulCetak) doc.title = namaDokumen();
   });
-  window.addEventListener("resize", () => {
-    if (el("reportArea").style.display === "block") {
-      daftarRaportTampil.forEach(({ paper }) => siapkanNomorHalamanCetak(paper));
+  window.addEventListener("afterprint", () => {
+    for (const [doc, lama] of judulCetak || []) doc.title = lama;
+    judulCetak = null;
+  });
+  el("btnPrint").addEventListener("click", () => window.print());
+  el("btnCetak").addEventListener("click", async () => {
+    if (!daftarRaportTampil.length || sedangRenderRaport) return;
+    const overlay = el("loadingOverlay");
+    sedangRenderRaport = true;
+    el("btnPrint").disabled = el("btnCetak").disabled = true;
+    overlay.style.display = "flex";
+    const pesan = teks => overlay.querySelector(".loader-box").textContent = teks;
+    pesan("Menyiapkan PDF…");
+    try {
+      const { unduhRaport } = await import("../js/rapot-pdf.js?v=1");
+      await unduhRaport(daftarRaportTampil, namaDokumen(), pesan);
+    } catch (error) {
+      console.error(error);
+      alert("PDF belum dapat diunduh. Coba lagi atau pilih Cetak dan simpan sebagai PDF.");
+    } finally {
+      overlay.style.display = "none";
+      sedangRenderRaport = false;
+      el("btnPrint").disabled = el("btnCetak").disabled = !daftarRaportTampil.length;
     }
   });
 
